@@ -169,7 +169,7 @@ def build_server():
 
 def build_frontend():
     os.putenv('npm_config_strict_ssl', 'false')
-    os.putenv('npm_config_registry', 'https://cmc.centralrepo.rnd.huawei.com/artifactory/api/npm/npm-central-repo/')
+    os.putenv('npm_config_registry', 'https://registry.npmmirror.com/')
 
     module_name = 'frontend'
     module_build_path = os.path.join(PROJECT_PATH, Const.MODULES_DIR, Const.BUILD_DIR)
@@ -191,8 +191,7 @@ def build_frontend():
 
 def set_npm_config():
     os.putenv('npm_config_strict_ssl', 'false')
-    os.putenv('npm_config_registry', 'https://cmc.centralrepo.rnd.huawei.com/artifactory/api/npm/npm-central-repo/')
-    os.putenv('npm_config_@cloudsop:registry', 'https://cmc.centralrepo.rnd.huawei.com/artifactory/api/npm/product_npm')
+    os.putenv('npm_config_registry', 'https://registry.npmmirror.com/')
 
 
 def build_vscode(vscode_version, os_name):
