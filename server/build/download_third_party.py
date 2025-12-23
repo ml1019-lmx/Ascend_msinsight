@@ -70,7 +70,7 @@ OPEN_SOURCE = [
     ],
     [
         'att',
-        'v6.0.0-ATT',
+        'master',
         'https://gitcode.com/Ascend/mstt.git'
     ]
 ]
