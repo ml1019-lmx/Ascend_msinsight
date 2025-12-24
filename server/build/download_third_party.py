@@ -36,7 +36,7 @@ OPEN_SOURCE = [
     [
         'googletest',
         'v1.13.0',
-        'https://github.com/google/googletest.git'
+        'https://gitcode.com/GitHub_Trending/go/googletest.git'
     ],
     [
         'mockcpp',
