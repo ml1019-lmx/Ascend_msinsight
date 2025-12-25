@@ -84,6 +84,7 @@ fn create_webview(
                 return;
             }
         })
+        .with_devtools(true)
         .build()
 }
 
@@ -224,6 +225,8 @@ pub fn run_script(
     set_windows_icon(&window, root_path);
 
     let webview = create_webview(window, log_path, resource_path, port, proxy)?;
+
+    webview.open_devtools();
 
     Ok((event_loop, webview))
 }
