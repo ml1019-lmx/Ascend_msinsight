@@ -461,10 +461,6 @@ bool ClusterFileParser::AttAnalyze(const std::string &selectedPath, const std::s
         if (!mode.empty()) {
             command.append(" -m ").append(mode);
         }
-        // Db类型的数据需要开启字段精简功能
-        if (dataType == AttDataType::DB) {
-            command.append(" --data_simplification");
-        }
         ServerLog::Info("Start execute command, selected path:", selectedPath, " ,mode: ", mode);
         int result = std::system(command.c_str());
         if (result != 0) {

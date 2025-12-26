@@ -70,7 +70,7 @@ OPEN_SOURCE = [
     ],
     [
         'att',
-        'master',
+        'br_release_MindStudio_8.3.0_20261231',
         'https://gitcode.com/Ascend/mstt.git'
     ]
 ]
