@@ -167,12 +167,6 @@ const Index = observer(({ session }: {session: Session}) => {
     }, [activeModule]);
 
     useEffect(() => {
-        if (isLeaks) {
-            setActiveModule(MEM_SCOPE_MODULE_NAME);
-        };
-    }, [isLeaks]);
-
-    useEffect(() => {
         const fetchModuleConfigData = async (): Promise<void> => {
             try {
                 const { configs }: any = await getModuleConfig();
@@ -263,6 +257,12 @@ const Index = observer(({ session }: {session: Session}) => {
             setActiveModule(value);
         }
     }, [session.actionListener]);
+
+    useEffect(() => {
+        if (isLeaks) {
+            setActiveModule(MEM_SCOPE_MODULE_NAME);
+        };
+    }, [isLeaks]);
     return <Container>
         <Menu onClick={onClick} selectedKeys={[activeModule]} mode="horizontal" items={items} />
         <div className="tab-body">{availableModules.map(moduleConfig => (
