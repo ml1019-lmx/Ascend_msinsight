@@ -352,7 +352,7 @@ export const ThreadUnit = unit<ThreadMetaData>({
             const timestampOffset = getTimeOffset(session, threadMetaData);
             const requestParams = getThreadTracesRequestParams(session, threadMetaData, timestampOffset);
             try {
-                const request = await window.request(requestParams.dataSource as DataSource, { command: 'unit/threadTraces', params: requestParams });
+                const request = await window.request(requestParams.dataSource as DataSource, { command: 'unit/threadTraces', params: requestParams }, { silent: true });
                 if (request === undefined) {
                     return [];
                 }
