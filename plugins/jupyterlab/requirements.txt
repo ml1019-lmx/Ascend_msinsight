@@ -1,2 +1,0 @@
-jupyterlab==4.3.5
-jupyter_packaging==0.12.3
