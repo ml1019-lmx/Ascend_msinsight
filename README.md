@@ -209,7 +209,7 @@ MindStudio Insight工具docs目录下的文档适用CC-BY 4.0许可证，具体�
 
 ## 建议与交流
 
-欢迎大家为社区做贡献。如果有任何疑问或建议，请提交[Issues](https://gitcode.com/liuying-1022/msinsight/issues)，我们会尽快回复。感谢您的支持。
+欢迎大家为社区做贡献。如果有任何疑问或建议，请提交[Issues](https://gitcode.com/Ascend/msinsight/issues)，我们会尽快回复。感谢您的支持。
 
 ## 致谢
 
