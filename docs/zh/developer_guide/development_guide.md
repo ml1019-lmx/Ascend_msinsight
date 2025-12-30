@@ -1428,6 +1428,75 @@ ninja
   把的Plugin/nsProcess.dll 放到 C:\Program Files (x86)\NSIS\Plugins\x86-unicode中
   把的Plugin/nsProcessw .dll 放到 C:\Program Files (x86)\NSIS\Plugins\x86-unicode中
 
++ Rust
+
+   安装方式：推荐使用官方工具 rustup 安装
+   
+   官网：https://www.rust-lang.org
+   
+   安装完成校验：
+   ```
+   rustc --version
+   cargo --version
+   ```
+   说明：用于底座代码的编译与构建，建议使用稳定版并保持版本不低于要求。
+   
++ Ninja
+   
+   安装方式：
+   
+   Windows 可通过官网下载二进制文件，或使用包管理工具（如 Chocolatey、Scoop）安装
+
+   官网：https://ninja-build.org
+   
+   安装完成校验：
+   
+   `ninja --version`
+   
+   说明：作为 CMake 的后台构建工具使用。
+
++ Node.js
+
+   安装方式：通过 Node.js 官方安装包安装
+   
+   官网：https://nodejs.org
+   
+   版本要求：v18.20.8 及以上（建议使用 LTS 版本）
+
+   安装完成校验：
+   ```
+   node --version
+   npm --version
+   ```
+   说明：用于前端工程的构建与依赖管理。
+
++ pnpm
+
+   安装方式：在已安装 Node.js 的前提下，通过 npm 全局安装
+   
+   `npm install -g pnpm`
+   
+   安装完成校验：
+   
+   `pnpm --version`
+   
+   说明：前端项目的包管理工具。
+
++ Python
+   
+   安装方式：通过 Python 官方安装包安装
+   
+   官网：https://www.python.org
+   
+   版本要求：Python 3.11 及以上
+   
+   安装完成校验：
+   ```
+   python --version
+   pip --version
+   ```
+   说明：用于集群工具及相关脚本的打包与运行，安装时请勾选“Add Python to PATH”。
+
 ## Mac出包
 
 ### 环境依赖
