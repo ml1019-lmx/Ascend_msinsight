@@ -1363,18 +1363,18 @@ PRIMARY KEY ("key")
 
 依赖安装用户可以自行进行，如果对安装依赖有疑问，可以见文档附录
 
-| 软件名称      | 版本               | 用途                 |
-| ------------- |------------------|--------------------|
+| 软件名称          | 版本               | 用途                 |
+|---------------|------------------|--------------------|
 | rust          | 1.89             | 底座编译构建             |
 | windows11SDK  | 10.0.22000.0+    | windows平台基础开发运行时   |
 | MSVC          | v143             | windows平台基础开发运行时   |
 | mingw         | 10.0+ （msvcrt版本） | 后台编译器              |
 | Ninja         | 无                | 后台编译               |
 | cmake         | 3.16+ <4.0       |                    |
-| nsis          | 无                | 安装包打包软件            |
-| nsProcess插件 | 无                | 打包软件插件，用于检查是否有重复运行 |
+| nsis          | 无要求              | 安装包打包软件            |
+| nsProcess插件   | unicode support  | 打包软件插件，用于检查是否有重复运行 |
 | node          | v18.20.8+        | 前端构建               |
-| pnpm          | 无                | 前端构建               |
+| pnpm          | 无要求              | 前端构建               |
 | python        | 3.11+            | 集群工具打包             |
 
 python依赖：
@@ -1425,8 +1425,8 @@ ninja
 
   首先需要安装NSIS，需要安装在C:\\program（x86)目录下。从[NsProcess plugin - NSIS](https://nsis.sourceforge.io/NsProcess_plugin)上 获取nsProcess的压缩包。把下载压缩包里面的Include/nsProcess.nsh 放到 C:\Program Files (x86)\NSIS\Include
 
-  把的Plugin/nsProcess.dll 放到 C:\Program Files (x86)\NSIS\Plugins\x86-unicode中
-  把的Plugin/nsProcessw .dll 放到 C:\Program Files (x86)\NSIS\Plugins\x86-unicode中
+  把Plugin/nsProcess.dll 放到 C:\Program Files (x86)\NSIS\Plugins\x86-unicode中
+  把Plugin/nsProcessw.dll 放到 C:\Program Files (x86)\NSIS\Plugins\x86-unicode中
 
 + Rust
 
