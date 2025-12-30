@@ -78,6 +78,12 @@ bool DbTraceDataBase::QueryThreads(const Protocol::UnitThreadsParams &requestPar
     return true;
 }
 
+std::map<std::string, std::string> DbTraceDataBase::QueryAllModelIdOfAscendHardwareThreads()
+{
+    std::map<std::string, std::string> res;
+    return res;
+}
+
 bool DbTraceDataBase::QueryUnitsMetadata(const std::string &fileId,
     std::vector<std::unique_ptr<Protocol::UnitTrack>> &metaData)
 {

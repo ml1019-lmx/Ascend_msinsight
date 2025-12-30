@@ -211,6 +211,7 @@ void ProjectParserBase::SendParseSuccessEvent(const std::string &rankId, const s
         taskNameList);
     event->body.isRl = !mstxSliceList.empty();
     event->body.rankList = TrackInfoManager::Instance().GetRankListByFileId(fileId, rankId);
+    SearchGroupedAscendHardwareThreads(fileId, event->body.threadGroupList);
     SearchMetaData(rankId, fileId, event->body.unit.children);
     SendEvent(std::move(event));
 }
@@ -240,6 +241,17 @@ bool ProjectParserBase::IsNeedReset(const ImportActionRequest &request)
         return true;
     }
     return false;
+}
+
+void ProjectParserBase::SearchGroupedAscendHardwareThreads(const std::string &fileId,
+                               std::vector<ThreadGroup> &groupedThreads)
+{
+    const auto database = DataBaseManager::Instance().GetTraceDatabaseByFileId(fileId);
+    if (database == nullptr) {
+        ServerLog::Error("Failed to get connection. fileId:", fileId);
+        return;
+    }
+    database->QueryGroupedAscendHardwareThreadsByModelId(groupedThreads);
 }
 
 void ProjectParserBase::SearchMetaData(const std::string &rankId, const std::string &fileId,
