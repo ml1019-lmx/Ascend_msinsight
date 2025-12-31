@@ -146,7 +146,7 @@ export const cancelBaselineData = async (): Promise<void> => {
     sendTabRemoveBaseline(dataSourceForTimeline, filePath);
     sendClusterBaselineStatus(false);
     // 通知后台
-    await cancelBaseline({projectName, filePath});
+    await cancelBaseline({ projectName, filePath });
     // 取消基线文件，同时也取消对比文件
     runInAction(() => {
         session.compareSet = {
