@@ -1513,7 +1513,7 @@ pyinstaller
 | node         | v18.20.8+ | 前端构建     |
 | pnpm         | 无要求       | 前端构建     |
 | python       | 3.11+     | 集群工具打包 |
-| clang        | 15要求      |              |
+| clang        | 15      |              |
 | cmake        | 3.16~3.20 |              |
 
 python requirements:
