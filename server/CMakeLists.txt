@@ -8,6 +8,7 @@ set(CMAKE_C_STANDARD 11)
 set(HOME_DIR ${PROJECT_SOURCE_DIR})
 message(STATUS "HOME_DIR: ${HOME_DIR}")
 
+
 message(STATUS "System name = ${CMAKE_SYSTEM_NAME}")
 if(CMAKE_SYSTEM_NAME MATCHES "Windows")
     set(EXECUTABLE_OUTPUT_PATH ${HOME_DIR}/output/win_mingw64/bin)
