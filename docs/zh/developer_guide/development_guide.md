@@ -1427,7 +1427,7 @@ pyinstaller
 
 + nsProcess插件安装
 
-  首先需要安装NSIS，需要安装在C:\\program（x86)目录下。从[NsProcess plugin - NSIS](https://nsis.sourceforge.io/NsProcess_plugin)上 获取nsProcess的压缩包。把下载压缩包里面的Include/nsProcess.nsh 放到 C:\Program Files (x86)\NSIS\Include
+  首先需要安装NSIS，需要安装在C:\\program（x86)目录下。从[NsProcess plugin - NSIS](https://nsis.sourceforge.io/NsProcess_plugin)上 获取nsProcess的压缩包。把下载压缩包里面的Include/nsProcess.h 放到 C:\Program Files (x86)\NSIS\Include
 
   把Plugin/nsProcess.dll 放到 C:\Program Files (x86)\NSIS\Plugins\x86-unicode中
   把Plugin/nsProcessw.dll 放到 C:\Program Files (x86)\NSIS\Plugins\x86-unicode中
