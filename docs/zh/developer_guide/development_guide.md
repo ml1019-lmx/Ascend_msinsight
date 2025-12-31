@@ -1370,17 +1370,17 @@ PRIMARY KEY ("key")
 | MSVC          | v143             | windows平台基础开发运行时   |
 | mingw         | 10.0+ （msvcrt版本） | 后台编译器              |
 | Ninja         | 无                | 后台编译               |
-| cmake         | 3.16+ <4.0       |                    |
+| cmake         | 3.16~3.20        |                    |
 | nsis          | 无要求              | 安装包打包软件            |
 | nsProcess插件   | unicode support  | 打包软件插件，用于检查是否有重复运行 |
 | node          | v18.20.8+        | 前端构建               |
 | pnpm          | 无要求              | 前端构建               |
 | python        | 3.11+            | 集群工具打包             |
 
-python依赖：
+python requirements:
 
-```shell
-pyinstaller
+运行时requirements：
+```
 click
 tabulate
 networkx
@@ -1394,7 +1394,11 @@ sqlalchemy
 numpy<=1.26.4
 pandas<=2.3.2
 psutil
-ninja
+```
+
+开发时requirements：
+```shell
+pyinstaller
 ```
 
 ### 编译出包
@@ -1501,20 +1505,21 @@ ninja
 
 ### 环境依赖
 
-| 软件名称     | 版本      | 用途         |
-| ------------ | --------- | ------------ |
+| 软件名称     | 版本        | 用途         |
+| ------------ |-----------| ------------ |
 | rust         | 1.89      | 底座编译构建 |
-| cargo-bundle | 无        |              |
-| Ninja        | 无        | 后台编译     |
+| cargo-bundle | 无要求       |              |
+| Ninja        | 无要求       | 后台编译     |
 | node         | v18.20.8+ | 前端构建     |
-| pnpm         | 无        | 前端构建     |
+| pnpm         | 无要求       | 前端构建     |
 | python       | 3.11+     | 集群工具打包 |
-| clang        | 15        |              |
-| cmake        | 3.16+     |              |
+| clang        | 15要求      |              |
+| cmake        | 3.16~3.20 |              |
 
-python依赖：
+python requirements:
 
-```shell
+运行时requirements：
+```
 click
 tabulate
 networkx
@@ -1528,7 +1533,11 @@ sqlalchemy
 numpy<=1.26.4
 pandas<=2.3.2
 psutil
-ninja
+```
+
+开发时requirements：
+```shell
+pyinstaller
 ```
 
 
