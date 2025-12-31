@@ -1369,7 +1369,7 @@ PRIMARY KEY ("key")
 | windows11SDK  | 10.0.22000.0+    | windows平台基础开发运行时   |
 | MSVC          | v143             | windows平台基础开发运行时   |
 | mingw         | 10.0+ （msvcrt版本） | 后台编译器              |
-| Ninja         | 无                | 后台编译               |
+| Ninja         | 无要求              | 后台编译               |
 | cmake         | 3.16~3.20        |                    |
 | nsis          | 无要求              | 安装包打包软件            |
 | nsProcess插件   | unicode support  | 打包软件插件，用于检查是否有重复运行 |
