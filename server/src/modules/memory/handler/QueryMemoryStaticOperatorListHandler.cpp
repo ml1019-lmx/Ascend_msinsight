@@ -45,7 +45,7 @@ bool QueryMemoryStaticOperatorListHandler::HandleRequest(std::unique_ptr<Protoco
         SendResponse(std::move(responsePtr), false, "Failed to connect to database.");
         return false;
     }
-    database->GetStaticOperatorColumns(response.columnAttr);
+    response.isCompare = request.params.isCompare;
     if (!request.params.isCompare) {
         std::vector<StaticOperatorItem> opDetails;
         response.totalNum = database->QueryStaticOperatorList(request.params, opDetails);
@@ -199,11 +199,6 @@ void QueryMemoryStaticOperatorListHandler::SelectDiffResult(MemoryStaticOperator
             response.operatorDiffDetails.push_back(filteredDiffResult.operatorDiffDetails[i]);
         }
     }
-    const auto it = std::find_if(response.columnAttr.begin(), response.columnAttr.end(),
-        [](const MemoryTableColumnAttr& col) {return col.name == "Name";});
-    if (it != response.columnAttr.end()) {
-        response.columnAttr.insert(it + 1, MemoryTableColumnAttr{"Source", "string", "source"});
-    }
 }
 
 bool QueryMemoryStaticOperatorListHandler::IsSelected(MemoryStaticOperatorListRequest &request,
@@ -235,13 +230,13 @@ bool QueryMemoryStaticOperatorListHandler::IsSelected(MemoryStaticOperatorListRe
 void QueryMemoryStaticOperatorListHandler::SortResult(MemoryStaticOperatorListRequest &request,
     MemoryStaticOperatorListCompResponse &result)
 {
-    if (request.params.orderBy.empty() || request.params.order.empty()) {
+    if (request.params.orderBy.empty()) {
         return;
     }
-    if (request.params.order == "ascend") {
-        SortAscend(request, result);
-    } else {
+    if (!request.params.desc) {
         SortDescend(request, result);
+    } else {
+        SortAscend(request, result);
     }
 }
 

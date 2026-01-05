@@ -807,7 +807,7 @@ void VirtualMemoryDataBase::AddStableOperatorSql(Protocol::StaticOperatorListPar
             StaticOpColumn::SIZE, std::to_string(requestParams.maxSize));
     }
     if (!requestParams.orderBy.empty()) {
-        std::string ascend = requestParams.order == "ascend" ? "ASC" : "DESC";
+        std::string ascend = requestParams.desc? "DESC" : "ASC";
         sql += StringUtil::FormatString(" ORDER BY {} {} ", requestParams.orderBy, ascend);
     }
     sql += " LIMIT ? offset ?";
