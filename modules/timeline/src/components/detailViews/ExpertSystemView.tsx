@@ -39,30 +39,51 @@ import type { BaseSummaryRowItemType } from '../../api/interface';
 import jumpToUnitOperator from '../../utils/jumpToUnitOperator';
 
 const ExpertAnalysis = observer((props: SelectContentViewProps) => {
+    if (props.session.isIE) {
+        return <div></div>;
+    }
     return <ExpertSummary request={queryExpertAnalysis} {...props} />;
 });
 
 const AffinityAPI = observer((props: SelectContentViewProps) => {
+    if (props.session.isIE) {
+        return <div></div>;
+    }
     return <BaseSummary request={queryAffinityAPI} columns={affinityAPIColumns} {...props} />;
 });
 
 const AffinityOptimizer = observer((props: SelectContentViewProps) => {
+    if (props.session.isIE) {
+        return <div></div>;
+    }
     return <BaseSummary request={queryAffinityOptimizer} columns={affinityOptimizerColumns} {...props} />;
 });
 
 const AICPUOperator = observer((props: SelectContentViewProps) => {
+    if (props.session.isIE) {
+        return <div></div>;
+    }
     return <BaseSummary request={queryAICPUOperators} columns={aicpuOperatorColumns} {...props} />;
 });
 
 const ACLNNOperator = observer((props: SelectContentViewProps) => {
+    if (props.session.isIE) {
+        return <div></div>;
+    }
     return <BaseSummary request={queryACLNNOperators} columns={aclnnOperatorColumns} {...props} />;
 });
 
 const FusedOperator = observer((props: SelectContentViewProps) => {
+    if (props.session.isIE) {
+        return <div></div>;
+    }
     return <BaseSummary request={queryOperatorFusion} columns={fusionOperatorColumns} {...props} />;
 });
 
 const OperatorDispatch = observer((props: SelectContentViewProps) => {
+    if (props.session.isIE) {
+        return <div></div>;
+    }
     return <BaseSummary request={queryOperatorDispatch} columns={operatorDispatchColumns} {...props} />;
 });
 
