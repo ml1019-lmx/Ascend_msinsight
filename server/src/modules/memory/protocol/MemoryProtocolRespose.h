@@ -183,7 +183,7 @@ struct MemoryStaticOperatorListCompResponse : public JsonResponse {
         std::vector<TableViewColumn> copyHeaders = {};
         for (auto &header: StaticOpTableView::FIELD_FULL_COLUMNS) {
             copyHeaders.push_back(header);
-            if (isCompare && header.name == StaticOpColumn::OP_NAME) {
+            if (isCompare && header.key == StaticOpColumn::OP_NAME) {
                 copyHeaders.push_back(TABLE_VIEW_COMPARE_COLUMN);
             }
         }
