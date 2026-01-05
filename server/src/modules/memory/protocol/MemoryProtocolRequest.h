@@ -21,13 +21,14 @@
 
 #include <string>
 #include <optional>
+#include <MemoryTableColum.h>
 #include "CommonRequests.h"
 #include "ProtocolDefs.h"
 #include "ProtocolMessage.h"
 
 namespace Dic {
 namespace Protocol {
-
+namespace StaticOpMemoryColumn = Module::Memory::StaticOpColumn;
 const std::string MEMORY_OVERALL_GROUP = "Overall";
 const std::string MEMORY_STREAM_GROUP = "Stream";
 const std::string MEMORY_COMPONENT_GROUP = "Component";
@@ -38,9 +39,6 @@ const std::vector<std::string> operatorTableColumn = {
 };
 const std::vector<std::string> componentTableColumn = {
     "component", "timestamp", "totalReserved", "device"
-};
-const std::vector<std::string> staticOperatorTableColumn = {
-    "device_id", "op_name", "node_index_start", "node_index_end", "size"
 };
 
 struct MemoryOperatorParams : OrderByParam, PaginationParam, FiltersParam, RangeFiltersParam {
@@ -146,8 +144,8 @@ struct StaticOperatorListParams {
             errorMsg = "Order parameter is not legal";
             return false;
         }
-        if (!orderBy.empty() && std::find(staticOperatorTableColumn.begin(), staticOperatorTableColumn.end(),
-            orderBy) == staticOperatorTableColumn.end()) {
+        if (const auto &fullCols = StaticOpMemoryColumn::FULL_COLUMNS_WITHOUT_ID;
+            !orderBy.empty() && std::find(std::begin(fullCols), std::end(fullCols), orderBy) == std::end(fullCols)) {
             errorMsg = "Order By parameter is not legal.";
             return false;
         }

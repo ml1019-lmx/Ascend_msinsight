@@ -265,16 +265,8 @@ bool DbMemoryDataBase::QueryStaticOperatorSize(Protocol::StaticOperatorSizeParam
 }
 
 // DB格式不支持静态图内存数据
-bool DbMemoryDataBase::QueryStaticOperatorsTotalNum(Protocol::StaticOperatorListParams &requestParams,
-                                                    int64_t &totalNum)
-{
-    return false;
-}
-
-// DB格式不支持静态图内存数据
-bool DbMemoryDataBase::QueryStaticOperatorList(Protocol::StaticOperatorListParams &requestParams,
-                                               std::vector<Protocol::MemoryTableColumnAttr> &columnAttr,
-                                               std::vector<Protocol::StaticOperatorItem> &opDetails)
+int64_t DbMemoryDataBase::QueryStaticOperatorList(Protocol::StaticOperatorListParams &requestParams,
+    std::vector<Protocol::StaticOperatorItem> &opDetails)
 {
     return false;
 }
