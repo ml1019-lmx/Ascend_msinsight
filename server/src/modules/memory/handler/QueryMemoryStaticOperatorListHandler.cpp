@@ -28,8 +28,7 @@ namespace Memory {
 using namespace Dic::Server;
 bool QueryMemoryStaticOperatorListHandler::HandleRequest(std::unique_ptr<Protocol::Request> requestPtr)
 {
-    MemoryStaticOperatorListRequest &request =
-            dynamic_cast<MemoryStaticOperatorListRequest &>(*requestPtr.get());
+    auto &request = dynamic_cast<MemoryStaticOperatorListRequest &>(*requestPtr.get());
     std::unique_ptr<MemoryStaticOperatorListCompResponse> responsePtr =
             std::make_unique<MemoryStaticOperatorListCompResponse>();
     MemoryStaticOperatorListCompResponse &response = *responsePtr.get();

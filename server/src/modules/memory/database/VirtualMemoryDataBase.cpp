@@ -643,7 +643,7 @@ int64_t VirtualMemoryDataBase::ExecuteStaticOperatorDetail(Protocol::StaticOpera
     }
     sqlite3_finalize(stmt);
     opDetails = operatorDtoVec;
-    return true;
+    return totalNum;
 }
 
 bool VirtualMemoryDataBase::ExecuteQueryEntireStaticOperatorTable(Protocol::StaticOperatorListParams& requestParams,
