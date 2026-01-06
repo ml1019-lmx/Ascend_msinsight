@@ -298,6 +298,7 @@ list(APPEND DIC_MODULES_SRC_LIST
         ${DIC_MODULES_RL_PROTOCOL_SRC}
         ${DIC_MODULES_RL_HANDLER_SRC})
 add_subdirectory(entry)
+set(_PROJECT_TYPE test)
 if (${_PROJECT_TYPE} MATCHES "test|fuzz")
     enable_testing()
     set(CMAKE_C_FLAGS_PROFILE --coverage)
