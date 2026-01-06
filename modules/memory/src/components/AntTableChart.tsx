@@ -85,27 +85,6 @@ interface GetColumnsParams {
     memoryType: MemoryGraphType;
 }
 
-const orderByColName: IColName = {
-    deviceId: 'deviceId',
-    name: 'name',
-    opName: 'op_name',
-    nodeIndexStart: 'node_index_start',
-    nodeIndexEnd: 'node_index_end',
-    size: 'size',
-    allocationTime: 'allocation_time',
-    releaseTime: 'release_time',
-    duration: 'duration',
-    activeReleaseTime: 'active_release_time',
-    activeDuration: 'active_duration',
-    allocationAllocated: 'allocation_allocated',
-    allocationReserved: 'allocation_reserve',
-    allocationActive: 'allocation_active',
-    releaseAllocated: 'release_allocated',
-    releaseReserved: 'release_reserve',
-    releaseActive: 'release_active',
-    streamId: 'stream',
-};
-
 const CompareDiv = styled.div`
     width: 100%;
     overflow: hidden;
@@ -240,7 +219,7 @@ export const AntTableChart: React.FC<IProps> = forwardRef((props, ref: React.For
         if ((sorter as SorterResult<OperatorDetail>).order) {
             const orderByCol = `${(sorter as SorterResult<OperatorDetail>).field}`;
             onOrderChange((sorter as SorterResult<OperatorDetail>).order as SortOrder);
-            memoryType === MemoryGraphType.STATIC ? onOrderByChange(orderByColName[orderByCol as keyof IColName]) : onOrderByChange(orderByCol);
+            onOrderByChange(orderByCol);
         } else {
             onOrderChange(null);
         }
