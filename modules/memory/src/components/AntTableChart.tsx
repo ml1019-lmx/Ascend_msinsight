@@ -53,27 +53,6 @@ interface IProps {
     memoryType: MemoryGraphType;
 }
 
-interface IColName {
-    deviceId: string;
-    name: string;
-    opName: string;
-    nodeIndexStart: string;
-    nodeIndexEnd: string;
-    size: string;
-    allocationTime: string;
-    releaseTime: string;
-    duration: string;
-    activeReleaseTime: string;
-    activeDuration: string;
-    allocationAllocated: string;
-    allocationReserved: string;
-    allocationActive: string;
-    releaseAllocated: string;
-    releaseReserved: string;
-    releaseActive: string;
-    streamId: string;
-}
-
 interface GetColumnsParams {
     columns: MemoryTableColumn[];
     theme: Theme;
