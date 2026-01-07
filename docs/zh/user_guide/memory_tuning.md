@@ -21,10 +21,7 @@ MindStudio Insight工具以图形化形式呈现device侧内存详细分配情�
 **表 1**  内存数据说明<a id="内存数据说明"></a>
 
 <style type="text/css">
-<<<<<<< HEAD
-  
-=======
->>>>>>> 5fe79dad1942951db56a6a9d594ebea2ab3675a6
+
 </style>
 <table class="tg"><thead>
   <tr>
