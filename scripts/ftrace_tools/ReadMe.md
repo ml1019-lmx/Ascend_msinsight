@@ -1,4 +1,4 @@
-# MindStudio Insight采集Linux Kernel数据联合分析Host Bound问题
+# 使用MindStudio Insight加载Linux Kernel数据以联合分析Host Bound问题
 ## 问题背景
 在大模型中，CPU主要负责任务的下发，NPU负责计算任务的执行。无论训练还是推理领域，Host Bound都是现网高发问题。分析Host Bound问题通常需要采集Linux Kernel ftrace数据，分析CPU上的进程调度情况。
 
@@ -7,14 +7,15 @@
 ## 特性
 
 + 支持**命令行**和**API接口**两种方式的ftrace数据采集
-+ 支持将ftrace格式数据转换为Chrome Trace Json格式，并导入MindStudio Insight进行可视化展示
++ 支持将ftrace格式数据转换为Chrome Trace Json格式，联合Profiling数据导入MindStudio Insight，进行可视化展示
++ 支持**容器内**运行模型，宿主机采集Linux Kernel ftrace数据，并进行无缝PID映射
 
 ## Host Bound问题定位思路
 
-1. 绑核、流水优化、内存分配库替换三板斧，参考：[调度优化-Ascend Extension for PyTorch-昇腾社区](https://www.hiascend.com/document/detail/zh/Pytorch/720/ptmoddevg/trainingmigrguide/performance_tuning_0059.html)
-2. 同时采集ftrace和profiling数据
-3. 将ftrace数据转换为MindStudio Insight可识别的数据格式
-4. 同时导入ftrace数据与profiling数据，分析进程调度情况
+1. 尝试通用的调度优化手段，包括绑核、流水优化、内存分配库替换三板斧。PyTorch框架调度优化可参考：[调度优化-Ascend Extension for PyTorch-昇腾社区](https://www.hiascend.com/document/detail/zh/Pytorch/720/ptmoddevg/trainingmigrguide/performance_tuning_0059.html)
+2. 若通用优化手段效果不及预期，可采集数据，进一步深入分析。建议同时采集ftrace和profiling数据。
+3. 将ftrace数据转换为MindStudio Insight可识别的数据格式。
+4. 同时导入ftrace数据与profiling数据，分析进程调度情况。
 
 ## 模型Profiling采集
 
@@ -22,36 +23,9 @@
 
 ## Linux Kernel ftrace数据采集
 
-### 1. Linux Kernel ftrace数据介绍
+### 1. Linux Kernel ftrace数据简介
 
-Linux内核内置了多种跟踪（trace）工具，其中ftrace作为从2.6.27版本开始引入主流内核的跟踪框架，可用于监控和调试内核中发生的各类事件，帮助开发人员深入分析系统运行时的内部行为。ftrace支持多种跟踪器，例如函数调用跟踪、上下文切换跟踪、中断延迟分析等，能够有效辅助定位内核态性能问题与调度异常。在本仓库中，仅开启了与CPU进程调度相关的事件（sched）。具体输出如下：
-
-```
-# tracer: nop
-#
-# entries-in-buffer/entries-written: 1839083/1839083   #P:180
-#
-#                                _-----=> irqs-off
-#                               / _----=> need-resched
-#                              | / _---=> hardirq/softirq
-#                              || / _--=> preempt-depth
-#                              ||| /     delay
-#           TASK-PID     CPU#  ||||   TIMESTAMP  FUNCTION
-#              | |         |   ||||      |         |
-          <idle>-0       [100] dN.. 4910289.782507: sched_stat_wait: comm=libuv-worker pid=1467836 delay=0 [ns]
-          <idle>-0       [100] d... 4910289.782508: sched_switch: prev_comm=swapper/100 prev_pid=0 prev_prio=120 prev_state=R ==> next_comm=libuv-worker next_pid=1467836 next_prio=120
-           <...>-1467836 [100] d... 4910289.782514: sched_waking: comm=node pid=1467818 prio=120 target_cpu=102
-           <...>-1467836 [100] d... 4910289.782515: sched_stat_sleep: comm=node pid=1467818 delay=6155 [ns]
-           <...>-1467836 [100] d... 4910289.782517: sched_wake_idle_without_ipi: cpu=102
-           <...>-1467836 [100] d... 4910289.782517: sched_wakeup: comm=node pid=1467818 prio=120 target_cpu=102
-           <...>-1467836 [100] d... 4910289.782519: sched_stat_runtime: comm=libuv-worker pid=1467836 runtime=12816 [ns] vruntime=114248331523986 [ns]
-           <...>-1467836 [100] d... 4910289.782519: sched_switch: prev_comm=libuv-worker prev_pid=1467836 prev_prio=120 prev_state=S ==> next_comm=swapper/100 next_pid=0 next_prio=120
-          <idle>-0       [100] dN.. 4910289.782596: sched_stat_wait: comm=libuv-worker pid=1467836 delay=0 [ns]
-          <idle>-0       [100] d... 4910289.782597: sched_switch: prev_comm=swapper/100 prev_pid=0 prev_prio=120 prev_state=R ==> next_comm=libuv-worker next_pid=1467836 next_prio=120
-           <...>-1467836 [100] d... 4910289.782603: sched_waking: comm=node pid=1467818 prio=120 target_cpu=102
-```
-
-
+Linux内核内置了多种跟踪（trace）工具，其中ftrace作为从2.6.27版本开始引入主流内核的跟踪框架，可用于监控和调试内核中发生的各类事件，帮助开发人员深入分析系统运行时的内部行为。ftrace支持多种跟踪器，例如函数调用跟踪、上下文切换跟踪、中断延迟分析等，能够有效辅助定位内核态性能问题与调度异常。在本仓库中，仅开启了与CPU进程调度相关的事件（sched）。
 
 各种事件代表了不同的含义，这里我们主要关注以下几类事件：
 
@@ -62,9 +36,7 @@ Linux内核内置了多种跟踪（trace）工具，其中ftrace作为从2.6.27�
 
 trace-cmd是一个命令行工具，它封装了trace采集的过程，提供了更加简易的命令接口。
 
-### 2.Linux Kernel数据采集操作
-
-#### 前置准备
+### 2. 数据采集前置准备
 
 + 安装trace-cmd命令
 
@@ -72,89 +44,138 @@ trace-cmd是一个命令行工具，它封装了trace采集的过程，提供了
 
   CentOs安装命令：`sudo yum install trace-cmd`
 
-+ 获取仓库中提供的采集脚本`trace_record.py`，推荐profiling和ftrace数据同步采集。
++ 获取仓库中提供的采集、转换脚本`trace_record.py`，`trace_convert.py`，推荐profiling和ftrace数据同步采集。
 
-#### 采集方式一：通过命令行方式采集
+### 3.1 方法一：命令行采集
 
-这种方式不需要修改现有代码，将trace_record脚本作为整体使用，能够快速上手，但是缺点在于灵活性较低。
+这种方式不需要修改现有代码，将`trace_record.py`脚本作为整体使用，用户无需修改现有代码即可快速启动采集任务。该方法适合快速部署和一次性数据收集场景，但自定义程度相对有限。
 
-trace_record.py作为整体脚本使用时提供以下参数：
+**参数说明**
 
+| 参数 | 说明 | 示例 | 默认值 |
+|-----|-----|-----|-----|
+| `--cpu` | cpu_mask列表，多个核心使用逗号分隔<br>缺省时默认采集所有CPU核 | `--cpu=0,1,4` 采集CPU 0、1、4的数据 | None，采集**全部**CPU核心 |
+| `--output` | 输出文件名 | `--output=my_trace_data.txt` | `ftrace.txt` |
+| `--record_time` | 采集持续时间（单位：秒）<br>• 正值：采集指定秒数后自动停止<br>• ≤0：持续采集，需`Ctrl+C`手动终止，长时间采集，请注意磁盘空间占用情况。 | `--record_time=30` | 60 |
+|`--NSpid`| 容器场景下，可开启该开关，获取容器与宿主机PID映射关系，详见[采集容器中的Linux Kernel ftrace数据](#采集容器中的linux-kernel-ftrace数据) | `--NSpid` | 关闭 |
+
+
+**使用示例:**
+
+场景：采集CPU核心`0-4`的30秒训练数据
+1. 启动数据采集（需root权限）：
+```bash
+sudo python trace_record.py --record_time=30 --cpu=0,1,2,3,4
 ```
-usage: trace_record.py [-h] [--cpu CPU] [--output OUTPUT] --record_time RECORD_TIME
-
-options:
-  -h, --help            show this help message and exit
-  --cpu CPU
-  --output OUTPUT
-  --record_time RECORD_TIME
-                        record time, if pass <=0, will start long term record that user should attension the disk space
-
+1. 执行训练任务（在新终端中）：
+```bash
+python train.py
 ```
+1. 采集结果：
 
-+ cpu: cpu_mask列表，多个cpu使用逗号分割，例如准备采集CPU0，1，4的数据，则传入--cpu=0,1,4
-+ output:输出文件名
-+ record_time:采集事件，单位秒.如果传递小于等于0的数字，则会持续采集，知道ctrl-c终止进程
+脚本运行30秒后自动停止，默认生成 ftrace.txt 文件（或通过 --output 参数指定文件名）。
 
-Example:
+**注意事项：**
 
-1. 在终端中启动采集脚本`python trace_record.py --record_time=60`
-2. 在另一终端中启动训练脚本`python train.py`
+**采集数据量过大时，`trace-cmd show`步骤耗时会较长，推荐使用`--cpu`参数，确保CPU采集核心数不超过16**。
 
-#### 侵入式采集
+### 3.2 方法二：API接口采集模式
 
-trace_record中提供两个接口，分别控制ftrace采集的启停，可以更灵活的控制采集逻辑
+`trace_record.py`中提供两个接口，分别控制ftrace采集的启停，允许开发者将数据采集逻辑精细地嵌入到应用程序中。这种方式适合需要动态控制采集时机、条件触发采集或与业务逻辑深度集成的场景。
 
-**开始采集接口**
+**1. 开始采集接口**
 
-```
-def ftrace_record_start(cpu_list:[])
-```
-
-+ cpu_list: cpu采集列表，默认采集全部数据, 示例：[0 , 1, 4]
-
-**停止采集保存数据接口**
-
-```
-def ftrace_record_stop(output)
+```python
+def ftrace_record_start(cpu_list: List[int] = None)
 ```
 
-+ output： 输出文件
+**参数**：
 
-Example:
++ `cpu_list`（可选）：指定要采集的CPU核心编号列表。默认为 `None`，表示采集所有可用CPU核心。
+
+**2. 停止采集并保存数据接口**
+
+```python
+def ftrace_record_stop(output: str)
+```
+
++ `output`（可选）： 输出文件的路径和名称。
+
+**使用示例**:
 
 ```python
 import ftrace_record
 def train()
-	ftrace_record_start(cpu=[0,1,4])
-    profiling_start()
-    // 训练逻辑
-    profiling_stop()
-    ftrace_record_stop(output="ftrace.txt")
+    ftrace_record_start(cpu=[0,1,4]) //开始采集ftrace
+    profiling_start() //开始采集profiling
+
+    // 模型运行...
+
+    profiling_stop() // 停止采集profiling
+    ftrace_record_stop(output="ftrace.txt") // 停止采集ftrace
 ```
 
-### 3.数据采集后处理
+### 4. 数据采集后处理
 
-ftrace_convert脚本提供了ftrace数据格式转换功能，使用方法如下：
+`trace_convert.py`脚本用于将原始 ftrace 数据转换为 Chrome Trace JSON 格式，并与所采集的profiling数据时间轴对齐，以便导入 MindStudio Insight 可视化工具联合展示与分析。
 
+**使用方法**
+```bash
+python trace_convert.py [-h] [--input INPUT] [--output OUTPUT] [--cpu_list CPU_LIST] [--profiling_data PROFILING_DATA]
 ```
-usage: trace_convert.py [-h] [--input INPUT] [--output OUTPUT] [--cpu_list CPU_LIST] [--profiling_data PROFILING_DATA]
+**参数详解**
 
-options:
-  -h, --help            show this help message and exit
-  --input INPUT
-  --output OUTPUT
-  --cpu_list CPU_LIST
-  --profiling_data PROFILING_DATA
-                        use profiling data to adjust start time
+| 参数 | 说明 | 示例值 | 默认值 |
+|------|------|--------|--------|
+| `--input` | 输入的原始 trace 文件路径，通过 `trace_record.py` 生成 | `/path/to/trace_data.txt` | `ftrace.txt` |
+| `--output` | 输出的 JSON 文件路径 | `trace.json` | `output.json` |
+| `--cpu_list` | CPU 核心过滤列表（仅分析指定核心的数据） | `0,1,4` | None，处理**全部** CPU 核心 |
+| `--profiling_data` | 同步采集的Profiling数据文件路径，用于时间轴对齐，以便导入MindStudio Insight联合分析 | `/profiling/xxxx_ascend_pt` | - |
+| `--pid_mapping` | 容器场景下，可传入pid映射文件路径，进行容器与宿主机PID转换，详见[采集容器中的Linux Kernel ftrace数据](#采集容器中的linux-kernel-ftrace数据) | `pid_mapping.json`| - |
+
+**使用示例**
+
+假设第一步采集的profiling数据在目录`result_dir/xxxx_ascend_pt`下，对应的ftrace文件保存在`result_dir/frace.txt`中
+执行命令：
+```bash
+python trace_convert.py --input=result_dir/frace.txt --profiling_data=result_dir/xxxx_ascend_pt
 ```
+多卡场景下，`--profiling_data`可指定为包含多卡的上级目录，或任意单卡数据目录。
 
-+ input: 输入文件，recrod接口采集的ftrace.txt
-+ output： 输出文件，默认为trace.json
-+ cpu_list: 过滤的cpu列表，建议在采集时过滤而非解析时
-+ profiling_data: 同步采集的profiling数据，用于时间轴对齐
+## 采集容器中的Linux Kernel ftrace数据
 
-## 联合分析
+### 问题背景
 
-1. 在MindStudio Insight中导入profiling数据
-2. 在profiling数据中点击添加卡数据，将trace.json加入到工程中
+默认情况下（即容器启动时，未设置`--pid=host`参数），Docker容器有自己独立的PID命名空间。在容器中运行模型，profiling采集的进程号，为容器内部进程号。而ftrace采集的时Linux Kernel内核数据，**与容器内进程号存在命名空间隔离，无法直接对齐**。
+
+针对该问题，`trace_record.py`脚本中提供了接口，用于获取容器内PID与宿主机PID的映射关系（基于遍历`/proc/$PID/status`文件的方式）。
+
+### 方式一：命令行模式
+1. 使用`trace_record.py`脚本采集ftrace数据时，打开`--NSpid`开关，得到`pid_mapping.json`交付件，记录了PID映射关系。
+2. 使用`trace_convert.py`脚本进行数据后处理时，通过`--pid_mapping`参数，传入`pid_mapping.json`路径。脚本执行时，会自动将采集到的进程号转换为容器内进程号，以便于和profiling所采集进程号对应。
+
+### 方式二：API接口模式
+可单独使用`trace_convert.py`脚本中的`ContainerPidMapper`类，提供以下对外接口：
+
+**类构造函数**
+
+  ```python
+  def __init__(self, output_file: str = "pid_mapping.json")
+  ```
+
+参数说明：output_file：输出文件路径
+
+**PID映射关系dump功能**
+```python
+// 开启接口
+def start(self, duration=None)
+// 停止接口
+def stop(self)
+```
+**说明**：参数duration代表映射关系dump采集的开启周期，当传入None时，仅dump一次，且无需调用stop接口；传入其它有效值时，每duration秒dump一次，并通过stop接口停止。
+
+
+
+## 基于vllm-ascend场景的ftrace数据与profiling数据联合分析样例
+
+待补充
