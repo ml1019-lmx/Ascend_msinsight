@@ -283,14 +283,19 @@ const initUnitInfo = (session: Session | undefined, result: ImportResult, dataSo
         });
         if (unit) {
             unit.isExpanded = cardUnits.length > 0 ? cardUnits[0].isExpanded : false;
+            unit.hasExpanded = unit.isExpanded;
             unit.children = cardUnits;
         }
     });
 
     if (session?.units?.[0]) {
         session.units[0].isExpanded = true;
+        session.units[0].hasExpanded = true;
         const rootUnit = getRootUnit(session, session.units[0].metadata.cardId as string, dataSource);
-        rootUnit && (rootUnit.isExpanded = true);
+        if (rootUnit) {
+            rootUnit.isExpanded = true;
+            rootUnit.hasExpanded = true;
+        }
     }
     session.updateUnitsForMultiDevice();
 };
@@ -334,12 +339,14 @@ const createBaselineCard = (session: Session | undefined, result: TimelineCard[]
             }
             if (session.units.length < DEFAULT_EXPAND_UNIT_NUMBER) {
                 cardUnit.isExpanded = true;
+                cardUnit.hasExpanded = true;
             }
             cardUnits.push(cardUnit);
             session.units.push(cardUnit);
         });
         if (unit) {
             unit.isExpanded = cardUnits.length > 0 ? cardUnits[0].isExpanded : false;
+            unit.hasExpanded = unit.isExpanded;
             unit.children = cardUnits;
         }
     });

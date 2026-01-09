@@ -22,18 +22,27 @@ import { runInAction } from 'mobx';
 import type { ChartDesc, InsightUnit } from '../entity/insight';
 import type { StackStatusConfig } from '../entity/chart';
 
-const expandUnits = (_unit: InsightUnit, shouldExpand: boolean): void => {
-    if (_unit.children && _unit.children?.length > 0) {
-        _unit?.children?.forEach(childUnit => {
-            expandUnits(childUnit, shouldExpand);
-            childUnit.isExpanded = shouldExpand;
-            if (childUnit.name === 'Thread' && childUnit.collapsible) {
-                const chart = childUnit.chart as ChartDesc<'stackStatus'>;
-                (chart.config as StackStatusConfig).isCollapse = shouldExpand;
-                childUnit.collapseAction?.(childUnit);
+const expandUnits = (_unit: InsightUnit, shouldExpand: boolean, session: Session): void => {
+    const subUnits = _unit.children ?? [];
+    if (!subUnits.length) return;
+    subUnits.forEach(unit => {
+        expandUnits(unit, shouldExpand, session);
+        unit.isExpanded = shouldExpand;
+        const isThread = unit.name === 'Thread';
+        if (unit.isExpanded && !unit.hasExpanded) {
+            unit.hasExpanded = true;
+            if (isThread && shouldExpand) {
+                const { cardId, processId, threadId } = unit.metadata || {};
+                const val = `${cardId}_${processId}_${threadId}`;
+                session.threadsToFetch.add(val);
             }
-        });
-    }
+        }
+        if (isThread && unit.collapsible) {
+            const chart = unit.chart as ChartDesc<'stackStatus'>;
+            (chart.config as StackStatusConfig).isCollapse = shouldExpand;
+            unit.collapseAction?.(unit);
+        }
+    });
 };
 
 const collapseOrExpandAll = (session: Session, shouldExpand: boolean): void => {
@@ -43,11 +52,16 @@ const collapseOrExpandAll = (session: Session, shouldExpand: boolean): void => {
     }
     const selectedUnit = session.selectedUnits[0];
     runInAction(() => {
+        session.threadsToFetch.clear();
         if (selectedUnit !== undefined) {
-            expandUnits(selectedUnit, shouldExpand);
+            expandUnits(selectedUnit, shouldExpand, session);
             selectedUnit.isExpanded = true;
+            selectedUnit.hasExpanded = selectedUnit.hasExpanded || true;
         }
-        session.renderTrigger = !session.renderTrigger;
+        // 未展开过的泳道需要重新获取连线数据
+        if (session.threadsToFetch.size === 0) {
+            session.renderTrigger = !session.renderTrigger;
+        }
     });
 };
 
