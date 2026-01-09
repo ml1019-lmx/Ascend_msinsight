@@ -65,7 +65,7 @@ int64_t DbMemoryDataBase::QueryOperatorDetail(Protocol::MemoryOperatorParams &re
 {
     if (!GetMemoryDbContext().withOperatorMemory) {
         ServerLog::Warn("Missing table % on querying operator detail, nothing will be done.", TABLE_OPERATOR_MEMORY);
-        return true;
+        return 0;
     }
     std::string sql;
     const FileType type = DataBaseManager::Instance().GetFileType(path);

@@ -24,6 +24,7 @@
 #include "Database.h"
 #include "DbTraceDataBase.h"
 #include "TextTraceDatabase.h"
+#include "DbMemoryDataBase.h"
 namespace Dic::Mock {
     class MockDatabase {
     public:
@@ -77,6 +78,28 @@ namespace Dic::Mock {
             class MockDatabase : public Dic::Module::Timeline::TextTraceDatabase {
             public:
                 explicit MockDatabase(std::recursive_mutex& sqlMutex) : Dic::Module::Timeline::TextTraceDatabase(sqlMutex)
+                {
+                }
+                void SetDbPtr(sqlite3* dbPtr)
+                {
+                    isOpen = true;
+                    db = dbPtr;
+                    path = ":memory:";
+                }
+            };
+            std::recursive_mutex sqlMutex;
+            std::shared_ptr<MockDatabase> ptr = std::make_shared<MockDatabase>(sqlMutex);
+            sqlite3* dbPtr = nullptr;
+            OpenDB(dbPtr);
+            ptr->SetDbPtr(dbPtr);
+            return ptr;
+        }
+
+        static std::shared_ptr<Module::FullDb::DbMemoryDataBase> GetMockDbMemoryDatabase()
+        {
+            class MockDatabase : public Module::FullDb::DbMemoryDataBase{
+            public:
+                explicit MockDatabase(std::recursive_mutex& sqlMutex) : Module::FullDb::DbMemoryDataBase(sqlMutex)
                 {
                 }
                 void SetDbPtr(sqlite3* dbPtr)

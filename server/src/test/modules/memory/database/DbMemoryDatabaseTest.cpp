@@ -27,6 +27,7 @@
 #include "MemoryTestUtil.h"
 #include "OperatorMemoryService.h"
 #include "NumberUtil.h"
+#include "MockDatabase.h"
 
 using namespace Dic::Module::Timeline;
 using namespace Dic::Module::FullDb;
@@ -675,4 +676,17 @@ TEST_F(DbMemoryDatabaseTest, FullDbQueryOperatorWithFullConditionAndOnlyShowInte
     }
     EXPECT_TRUE(OperatorMemoryTestUtil::IsOperatorsSorted(operators, params.orderBy, params.desc));
     EXPECT_TRUE(OperatorMemoryTestUtil::IsOperatorsNameAllContains(operators, expectFilterName));
+}
+
+TEST_F(DbMemoryDatabaseTest, FullDbQueryOperatorDetailWithoutOperatorTable)
+{
+    auto mockDbMemoryDatabase = Mock::MockDatabase::GetMockDbMemoryDatabase();
+    ASSERT_TRUE(mockDbMemoryDatabase != nullptr);
+    ASSERT_TRUE(mockDbMemoryDatabase.get()->IsOpen());
+    EXPECT_FALSE(mockDbMemoryDatabase->GetMemoryDbContext().withOperatorMemory);
+    Dic::Protocol::MemoryOperatorParams requestParams{};
+    std::vector<MemoryOperator> operators;
+    int64_t result = mockDbMemoryDatabase->QueryOperatorDetail(requestParams, operators);
+    EXPECT_EQ(result, 0);
+    EXPECT_TRUE(operators.empty());
 }
