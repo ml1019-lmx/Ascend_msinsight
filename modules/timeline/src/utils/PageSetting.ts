@@ -67,6 +67,8 @@ class UnitTreeTool {
             const settingUnit = unitsSetting[index];
             unit.isExpanded = settingUnit?.isExpanded ?? false;
             unit.onceExpand = settingUnit?.isExpanded ?? false;
+            unit.hasExpanded = unit.isExpanded;
+
             // 校验次unit在上一次是否被置顶
             const pinnedUnitIdx = pinnedUnits.findIndex(item => {
                 const { cardId, processId, threadId, label } = item.metadata || {};

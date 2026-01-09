@@ -569,17 +569,28 @@ export const UnitInfo = observer(({ session, unit, laneInfoWidth, hasExpandIcon,
             await spreadUnits.action?.(_unit, session);
         }
         runInAction(() => {
+            session.threadsToFetch.clear();
             _unit.isExpanded = !_unit.isExpanded;
             if (_unit.isExpanded) {
+                const _hasExpanded = _unit.hasExpanded;
+                _unit.hasExpanded = true;
                 platform.trace(`unfold${_unit.name.replace(/\s*/g, '')}`, {});
                 _unit.children?.forEach(item => {
                     if (item.collapsible && !item.isExpanded && item.collapseAction !== undefined) {
                         item.collapseAction?.(item);
                         item.isExpanded = true;
+                        item.hasExpanded = true;
+                    }
+                    if (item.name === 'Thread' && !_hasExpanded) {
+                        const { cardId, processId, threadId } = item.metadata || {};
+                        const val = `${cardId}_${processId}_${threadId}`;
+                        session.threadsToFetch.add(val);
                     }
                 });
             }
-            session.renderTrigger = !session.renderTrigger;
+            if (session.threadsToFetch.size === 0) {
+                session.renderTrigger = !session.renderTrigger;
+            }
         });
         _unit.collapseAction?.(_unit);
     }, [session, expandable]);
