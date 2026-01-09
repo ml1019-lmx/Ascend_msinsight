@@ -25,11 +25,14 @@ import type { InsightUnit } from '../../entity/insight';
 import { useTheme } from '@emotion/react';
 import { getTimeOffset } from '../../insight/units/utils';
 import type { ThreadTraceRequest } from '../../entity/data';
+import { getUnitUniqueId } from '../../utils';
 
 export interface Pos {
     x: number;
     y: number;
 };
+
+const THREAD_FETCH_TIMEOUT = 600;
 
 export type DataProcessor<T extends ChartType> = (data: ChartData<T>, width: number, domainStart: number, domainEnd: number) => ChartData<T>;
 const CLICK_TOLERANCE = 1;
@@ -41,6 +44,28 @@ interface UseDataParams<T extends ChartType> {
     metadata: unknown;
     width: number;
     processor?: DataProcessor<T>;
+}
+
+let timer: NodeJS.Timeout | null = null;
+
+function onAutoFetchLines(session: Session, unit: InsightUnit): void {
+    if (session.threadsToFetch.size === 0) return;
+    session.threadsToFetch.delete(getUnitUniqueId(unit));
+    const currentNum = session.threadsToFetch.size;
+    // 所有响应结束，更新连线数据
+    if (currentNum === 0) {
+        timer && clearTimeout(timer);
+        runInAction(() => { session.shouldRefetchLines = !session.shouldRefetchLines; });
+        return;
+    }
+    timer && clearTimeout(timer);
+    // 数据量过大，在虚拟滚动时，如果间隔600ms未请求任一泳道的算子信息，则认定本次滚动结束，自动更新一次最新的连线数据
+    timer = setTimeout(() => {
+        const nextNum = session.threadsToFetch.size;
+        if (nextNum === currentNum && nextNum > 0) {
+            runInAction(() => { session.shouldRefetchLines = !session.shouldRefetchLines; });
+        }
+    }, THREAD_FETCH_TIMEOUT);
 }
 
 /**
@@ -66,6 +91,8 @@ export const useData = <T extends ChartType>({ session, mapFunc, unit, metadata,
         }
         requestedWidth.current = width;
         mapFunc(session, metadata, unit, theme).then(datas => {
+            // 展开泳道时须泳道的所有子项的算子查询结束才触发session.shouldRefetchLines变更。（场景：先按类型连线，在展开从未展开过的泳道）
+            onAutoFetchLines(session, unit);
             if (requestedWidth.current !== width) {
                 // drop the data if width has been changed since when request was made
                 return;

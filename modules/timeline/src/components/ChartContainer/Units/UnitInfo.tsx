@@ -54,6 +54,7 @@ import { CardMetaData, ThreadMetaData } from '../../../entity/data';
 import { getTimeOffset, bigSubtract } from '../../../insight/units/utils';
 import connector from '../../../connection/index';
 import { useEffect } from 'react';
+import { getUnitUniqueId } from '../../../utils';
 
 const DefaultInfoContainer = styled.div`
     display: flex;
@@ -569,17 +570,26 @@ export const UnitInfo = observer(({ session, unit, laneInfoWidth, hasExpandIcon,
             await spreadUnits.action?.(_unit, session);
         }
         runInAction(() => {
+            session.threadsToFetch.clear();
             _unit.isExpanded = !_unit.isExpanded;
             if (_unit.isExpanded) {
+                const _hasExpanded = _unit.hasExpanded;
+                _unit.hasExpanded = true;
                 platform.trace(`unfold${_unit.name.replace(/\s*/g, '')}`, {});
                 _unit.children?.forEach(item => {
                     if (item.collapsible && !item.isExpanded && item.collapseAction !== undefined) {
                         item.collapseAction?.(item);
                         item.isExpanded = true;
+                        item.hasExpanded = true;
+                    }
+                    if (item.name === 'Thread' && !_hasExpanded) {
+                        session.threadsToFetch.add(getUnitUniqueId(item));
                     }
                 });
             }
-            session.renderTrigger = !session.renderTrigger;
+            if (session.threadsToFetch.size === 0) {
+                session.renderTrigger = !session.renderTrigger;
+            }
         });
         _unit.collapseAction?.(_unit);
     }, [session, expandable]);
