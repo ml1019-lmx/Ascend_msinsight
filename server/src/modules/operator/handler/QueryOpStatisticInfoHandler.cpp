@@ -232,13 +232,7 @@ namespace Dic::Module::Operator {
     std::string QueryOpStatisticInfoHandler::CalDataCompare(const std::string &com,
                                                             const std::string &base)
     {
-        // profiling给的数据不一定都是double且有可能为空，是double就计算，不是double原样呈现
-        if (NumberUtil::IsDouble(com) && NumberUtil::IsDouble(base)) {
-            return NumberUtil::StringDoubleMinus(com, base);
-        } else {
-            // 注意这里如果两个数据都是空，那么还是按照原数据呈现不要做处理，方便区分是未上报还是数据有问题
-            return com + "->" + base;
-        }
+        return NumberUtil::StringDoubleMinus(com, base);
     }
 
     void QueryOpStatisticInfoHandler::SetOpInputShapeGroupData(OperatorStatisticCmpInfoRes &data)
