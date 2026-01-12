@@ -474,3 +474,254 @@ TEST(TestUtil, StemFile)
     EXPECT_EQ(FileUtil::StemFile("test_excel"), "test_excel");
     EXPECT_EQ(FileUtil::StemFile("test.tar.gz"), "test");
 }
+
+// ============================================================================
+// Windows Long Path Support Tests
+// ============================================================================
+
+#ifdef _WIN32
+TEST(TestUtil, ConvertToLongPath_EmptyPath)
+{
+    std::string emptyPath;
+    std::string result = FileUtil::ConvertToLongPath(emptyPath);
+    EXPECT_EQ(result, "");
+}
+
+TEST(TestUtil, ConvertToLongPath_AlreadyHasPrefix)
+{
+    std::string path = "\\\\?\\C:\\Users\\test.txt";
+    std::string result = FileUtil::ConvertToLongPath(path);
+    EXPECT_EQ(result, "\\\\?\\C:\\Users\\test.txt");
+}
+
+TEST(TestUtil, ConvertToLongPath_AbsolutePath)
+{
+    std::string path = "C:\\Users\\test.txt";
+    std::string result = FileUtil::ConvertToLongPath(path);
+    EXPECT_EQ(result, "\\\\?\\C:\\Users\\test.txt");
+}
+
+TEST(TestUtil, ConvertToLongPath_AbsolutePathDifferentDrive)
+{
+    std::string path = "D:\\Data\\file.txt";
+    std::string result = FileUtil::ConvertToLongPath(path);
+    EXPECT_EQ(result, "\\\\?\\D:\\Data\\file.txt");
+}
+
+TEST(TestUtil, ConvertToLongPath_UNCPath)
+{
+    std::string path = "\\\\server\\share\\file.txt";
+    std::string result = FileUtil::ConvertToLongPath(path);
+    EXPECT_EQ(result, "\\\\?\\UNC\\server\\share\\file.txt");
+}
+
+TEST(TestUtil, ConvertToLongPath_UNCPathDeep)
+{
+    std::string path = "\\\\server\\share\\folder1\\folder2\\file.txt";
+    std::string result = FileUtil::ConvertToLongPath(path);
+    EXPECT_EQ(result, "\\\\?\\UNC\\server\\share\\folder1\\folder2\\file.txt");
+}
+
+TEST(TestUtil, ConvertToLongPath_RelativePath)
+{
+    std::string path = "relative\\path\\file.txt";
+    std::string result = FileUtil::ConvertToLongPath(path);
+    // Relative paths should remain unchanged (not get \\?\ prefix)
+    EXPECT_EQ(result, "relative\\path\\file.txt");
+}
+
+TEST(TestUtil, ConvertToLongPathW_EmptyPath)
+{
+    std::wstring result = FileUtil::ConvertToLongPathW("");
+    EXPECT_TRUE(result.empty());
+}
+
+TEST(TestUtil, ConvertToLongPathW_AbsolutePath)
+{
+    std::wstring result = FileUtil::ConvertToLongPathW("C:\\Users\\test.txt");
+    std::wstring expected = L"\\\\?\\C:\\Users\\test.txt";
+    EXPECT_EQ(result, expected);
+}
+
+TEST(TestUtil, ConvertToLongPathW_UNCPath)
+{
+    std::wstring result = FileUtil::ConvertToLongPathW("\\\\server\\share\\file.txt");
+    std::wstring expected = L"\\\\?\\UNC\\server\\share\\file.txt";
+    EXPECT_EQ(result, expected);
+}
+
+TEST(TestUtil, CheckFilePathLength_ShortPath)
+{
+    std::string shortPath = "C:\\Users\\test\\file.txt";
+    EXPECT_TRUE(FileUtil::CheckFilePathLength(shortPath));
+}
+
+TEST(TestUtil, CheckFilePathLength_LongPathUnderLimit)
+{
+    // Create a path that's longer than MAX_PATH (260) but under 32767
+    std::string longPath = "C:\\";
+    for (int i = 0; i < 100; i++) {
+        longPath += "folder" + std::to_string(i) + "\\";
+    }
+    longPath += "file.txt";
+    // Should still be under 32767 limit
+    EXPECT_TRUE(FileUtil::CheckFilePathLength(longPath));
+}
+
+TEST(TestUtil, CheckFilePathLength_ExceedsLimit)
+{
+    // Create a path that exceeds 32767 characters
+    std::string veryLongPath = "C:\\";
+    while (veryLongPath.length() < 32768) {
+        veryLongPath += "a\\";
+    }
+    EXPECT_FALSE(FileUtil::CheckFilePathLength(veryLongPath));
+}
+
+TEST(TestUtil, CheckFilePathLength_ExactlyAtLimit)
+{
+    // Create a path exactly at the limit (32767)
+    std::string path = "C:\\";
+    while (path.length() < 32766) {
+        path += "a";
+    }
+    EXPECT_TRUE(FileUtil::CheckFilePathLength(path));
+}
+
+TEST(TestUtil, GetFilePathLengthLimit_Windows)
+{
+    uint32_t limit = FileUtil::GetFilePathLengthLimit();
+    EXPECT_EQ(limit, 32767);
+}
+
+TEST(TestUtil, LongPathFileOperations_CreateAndRead)
+{
+    // Create a directory structure with long path
+    std::string basePath = "C:\\TempLongPathTest_";
+    basePath += std::to_string(GetTickCount());
+
+    // Create deep directory structure
+    std::string longPath = basePath;
+    for (int i = 0; i < 50; i++) {
+        longPath += "\\folder" + std::to_string(i);
+    }
+
+    // Create directories (using wide character API)
+    std::wstring wLongPath = FileUtil::ConvertToLongPathW(longPath);
+    EXPECT_TRUE(CreateDirectoryW(wLongPath.c_str(), nullptr) || GetLastError() == ERROR_ALREADY_EXISTS);
+
+    // Create a file
+    std::string filePath = longPath + "\\test_file.txt";
+    std::wstring wFilePath = FileUtil::ConvertToLongPathW(filePath);
+
+    HANDLE hFile = CreateFileW(wFilePath.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS,
+                               FILE_ATTRIBUTE_NORMAL, nullptr);
+    EXPECT_NE(hFile, INVALID_HANDLE_VALUE);
+    if (hFile != INVALID_HANDLE_VALUE) {
+        const char* data = "Test data for long path";
+        DWORD written;
+        WriteFile(hFile, data, static_cast<DWORD>(strlen(data)), &written, nullptr);
+        CloseHandle(hFile);
+
+        // Test file exists
+        EXPECT_TRUE(FileUtil::IsFilePathExist(filePath));
+
+        // Test file size
+        EXPECT_TRUE(FileUtil::CheckFileSize(filePath, true));
+
+        // Clean up
+        std::wstring wDeletePath = FileUtil::ConvertToLongPathW(filePath);
+        DeleteFileW(wDeletePath.c_str());
+    }
+
+    // Clean up directories (reverse order)
+    for (int i = 49; i >= 0; i--) {
+        std::string dirPath = basePath;
+        for (int j = 0; j <= i; j++) {
+            dirPath += "\\folder" + std::to_string(j);
+        }
+        std::wstring wDirPath = FileUtil::ConvertToLongPathW(dirPath);
+        RemoveDirectoryW(wDirPath.c_str());
+    }
+    RemoveDirectoryW(FileUtil::ConvertToLongPathW(basePath).c_str());
+}
+
+TEST(TestUtil, LongPath_FindFolders)
+{
+    // Create a base directory
+    std::string basePath = "C:\\TempFindFoldersTest_";
+    basePath += std::to_string(GetTickCount());
+
+    std::wstring wBasePath = FileUtil::ConvertToLongPathW(basePath);
+    CreateDirectoryW(wBasePath.c_str(), nullptr);
+
+    // Create deep directory structure
+    std::string deepPath = basePath;
+    for (int i = 0; i < 30; i++) {
+        deepPath += "\\deep" + std::to_string(i);
+    }
+
+    std::wstring wDeepPath = FileUtil::ConvertToLongPathW(deepPath);
+    CreateDirectoryW(wDeepPath.c_str(), nullptr);
+
+    // Create some test files
+    std::string file1 = deepPath + "\\test1.txt";
+    std::string file2 = deepPath + "\\test2.txt";
+
+    HANDLE hFile1 = CreateFileW(FileUtil::ConvertToLongPathW(file1).c_str(),
+                                GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+    HANDLE hFile2 = CreateFileW(FileUtil::ConvertToLongPathW(file2).c_str(),
+                                GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+
+    if (hFile1 != INVALID_HANDLE_VALUE) CloseHandle(hFile1);
+    if (hFile2 != INVALID_HANDLE_VALUE) CloseHandle(hFile2);
+
+    // Test FindFolders with long path
+    std::vector<std::string> folders, files;
+    bool result = FileUtil::FindFolders(deepPath, folders, files);
+
+    EXPECT_TRUE(result);
+    EXPECT_GT(files.size(), 0);
+
+    // Clean up
+    DeleteFileW(FileUtil::ConvertToLongPathW(file1).c_str());
+    DeleteFileW(FileUtil::ConvertToLongPathW(file2).c_str());
+    RemoveDirectoryW(wDeepPath.c_str());
+    RemoveDirectoryW(wBasePath.c_str());
+}
+
+#else
+// Non-Windows tests for long path support
+
+TEST(TestUtil, GetFilePathLengthLimit_NonWindows)
+{
+    uint32_t limit = FileUtil::GetFilePathLengthLimit();
+    EXPECT_EQ(limit, PATH_MAX);
+}
+
+TEST(TestUtil, CheckFilePathLength_LongPathNonWindows)
+{
+    // Create a path under PATH_MAX
+    std::string path = "/tmp/";
+    for (int i = 0; i < 100; i++) {
+        path += "folder" + std::to_string(i) + "/";
+    }
+    path += "file.txt";
+
+    // If path is under PATH_MAX, should pass
+    if (path.length() < PATH_MAX) {
+        EXPECT_TRUE(FileUtil::CheckFilePathLength(path));
+    }
+}
+
+TEST(TestUtil, CheckFilePathLength_ExceedsLimitNonWindows)
+{
+    // Create a path that exceeds PATH_MAX
+    std::string path = "/tmp/";
+    while (path.length() < PATH_MAX + 1) {
+        path += "a/";
+    }
+    EXPECT_FALSE(FileUtil::CheckFilePathLength(path));
+}
+
+#endif // _WIN32
