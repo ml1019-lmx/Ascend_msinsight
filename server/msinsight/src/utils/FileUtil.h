@@ -471,6 +471,26 @@ public:
         return pos != std::string::npos ? fileName.substr(0, pos) : fileName;
     }
 
+    inline static std::string StemFile(const std::string& filePath)
+    {
+        if (filePath.empty()) {
+            return "";
+        }
+        std::string fileName = GetFileName(filePath);
+        auto pos = fileName.find_first_of('.');
+        return pos != std::string::npos ? fileName.substr(0, pos) : fileName;
+    }
+
+    inline static std::string StemFile(const std::string& filePath)
+    {
+        if (filePath.empty()) {
+            return "";
+        }
+        std::string fileName = GetFileName(filePath);
+        auto pos = fileName.find_first_of('.');
+        return pos != std::string::npos ? fileName.substr(0, pos) : fileName;
+    }
+
     static std::vector<std::string> FindNPUMonitorFiles(const std::string &path);
 
     /**
