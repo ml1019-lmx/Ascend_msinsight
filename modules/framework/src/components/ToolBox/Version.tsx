@@ -79,7 +79,7 @@ function Version(): JSX.Element {
         return <div>
             <div className="mi-popover-item" onClick={showShortcutsModal}>{t('Keyboard shortcuts')}</div>
             <div className="mi-popover-item" onClick={showLogInExplorer}>{t('Show Log in Explorer')}</div>
-            <div className="mi-popover-item" onClick={showVersion}>{t('About')}</div>
+            <div className="mi-popover-item" onClick={showVersion}>测试</div>
         </div>;
     };
 
