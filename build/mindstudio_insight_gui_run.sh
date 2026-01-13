@@ -1,3 +1,4 @@
+#!/bin/bash
 export CI=true
 cd server/build
 python3 download_third_party.py
