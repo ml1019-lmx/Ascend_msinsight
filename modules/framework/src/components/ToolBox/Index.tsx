@@ -33,7 +33,7 @@ const Container = styled.div`
     cursor: pointer;
   }
   svg {
-    width: 20px;
+    width: 30px;
     height: 20px;
   }
 `;
