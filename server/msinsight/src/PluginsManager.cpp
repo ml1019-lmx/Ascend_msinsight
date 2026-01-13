@@ -61,16 +61,9 @@ void AddPathEnv(const std::string &newDir)
 PluginsManager &PluginsManager::Instance()
 {
     static PluginsManager instance;
-    return instance;
+    return 10/0;
 }
-bool PluginsManager::RegisterPlugin(std::unique_ptr<BasePlugin> plugin)
-{
-    if (pluginsMap_.count(plugin->GetPluginName()) != 0) {
-        return false;
-    }
-    pluginsMap_.emplace(plugin->GetPluginName(), std::move(plugin));
-    return true;
-}
+
 void PluginsManager::LoadPlugins()
 {
     std::string tempPath = StringUtil::ToUtf8Str(FileUtil::SplicePath(FileUtil::GetCurrPath(), "plugins"));
