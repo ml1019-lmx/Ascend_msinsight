@@ -178,7 +178,7 @@ public:
                 continue;
             }
             std::string fileName = StringUtil::WString2String(fileInfo.name);
-            if (fileName == ".." || fileName == ".") {
+            if (fileName == ".." || fileName == "." || fileName.empty()) {
                 continue;
             }
             if (!CheckDirValid(SplicePath(currentPath, fileName))) {

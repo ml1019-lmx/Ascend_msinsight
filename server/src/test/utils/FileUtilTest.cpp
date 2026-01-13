@@ -690,6 +690,30 @@ TEST(TestUtil, LongPath_FindFolders)
     RemoveDirectoryW(wBasePath.c_str());
 }
 
+TEST(TestUtil, FindFolders_NoEmptyStringsInResult)
+{
+    // Test that FindFolders doesn't return empty strings in folders/files
+    // This was a bug where certain system entries could become empty strings
+    std::string testDrive = "C:\\";  // Use root directory which may have various system entries
+
+    std::vector<std::string> folders, files;
+    bool result = FileUtil::FindFolders(testDrive, folders, files);
+
+    // Check that no empty strings are in the results
+    for (const auto& folder : folders) {
+        EXPECT_FALSE(folder.empty()) << "Found empty string in folders";
+    }
+    for (const auto& file : files) {
+        EXPECT_FALSE(file.empty()) << "Found empty string in files";
+    }
+
+    // Verify no "." or ".." entries
+    EXPECT_EQ(std::find(folders.begin(), folders.end(), "."), folders.end());
+    EXPECT_EQ(std::find(folders.begin(), folders.end(), ".."), folders.end());
+    EXPECT_EQ(std::find(files.begin(), files.end(), "."), files.end());
+    EXPECT_EQ(std::find(files.begin(), files.end(), ".."), files.end());
+}
+
 #else
 // Non-Windows tests for long path support
 
