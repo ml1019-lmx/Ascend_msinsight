@@ -20,7 +20,6 @@ import { observer } from 'mobx-react';
 import styled from '@emotion/styled';
 import SwitchTheme from './SwitchTheme';
 import SwitchLanguage from './SwitchLanguage';
-import Version from './Version';
 
 const Container = styled.div`
   position: absolute;
@@ -42,7 +41,6 @@ const Index = observer(() => {
     return <Container>
         <SwitchTheme/>
         <SwitchLanguage/>
-        <Version/>
     </Container>;
 });
 

@@ -33,7 +33,6 @@ TextTraceDatabase::TextTraceDatabase(std::recursive_mutex &sqlMutex) : VirtualTr
     if (sliceAnalyzerPtr == nullptr) {
         sliceAnalyzerPtr = std::make_unique<SliceAnalyzer>();
     }
-
     if (flowAnalyzerPtr == nullptr) {
         flowAnalyzerPtr = std::make_unique<FlowAnalyzer>();
     }
