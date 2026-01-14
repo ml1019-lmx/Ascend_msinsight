@@ -5,6 +5,7 @@
   "scripts": {
     "test": "playwright test tests/full-test",
     "test:smoke": "playwright test tests/smoke",
+    "test:performance": "playwright test tests/performance-test",
     "jointTest": "npx playwright test tests/joint-test",
     "lint": "eslint . --ext .js,.ts,.cjs,.mts --fix --ignore-path .gitignore",
     "format": "prettier --write e2e/"

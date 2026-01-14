@@ -3,18 +3,18 @@
  */
 
 import { test as baseTest, WebSocket } from '@playwright/test';
-import { CommunicationPage, FrameworkPage } from '@/page-object';
+import { TimelinePage, FrameworkPage } from '@/page-object';
 import { importData, setupWebSocketListener, waitForWebSocketEvent } from '@/utils';
 import { FilePath } from '@/utils/constants';
 
 interface TestFixtures {
-    communicationPage: CommunicationPage;
+    timelinePage: TimelinePage;
     ws: Promise<WebSocket>;
 }
 const test = baseTest.extend<TestFixtures>({
-    communicationPage: async ({ page }, use) => {
-        const communicationPage = new CommunicationPage(page);
-        await use(communicationPage);
+    timelinePage: async ({ page }, use) => {
+        const timelinePage = new TimelinePage(page);
+        await use(timelinePage);
     },
     ws: async ({ page }, use) => {
         const ws = setupWebSocketListener(page);
@@ -24,8 +24,7 @@ const test = baseTest.extend<TestFixtures>({
 
 // 定义测试数据集
 const testDataCases = [
-    { caseName: 'level0_text', dataFile: FilePath.DATA_01, expectTime: 5263 },
-    { caseName: '02_test_level1_PipeUtilization', dataFile: FilePath.DATA_02, expectTime: 9312 },
+    { caseName: 'LEVLE2', dataFile: FilePath.LEVEL2, expectTime: 10000 },
 ];
 
 // 定义测试套件工厂函数

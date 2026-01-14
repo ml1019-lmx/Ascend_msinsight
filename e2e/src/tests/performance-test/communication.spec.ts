@@ -24,13 +24,7 @@ const test = baseTest.extend<TestFixtures>({
 
 // 定义测试数据集
 const testDataCases = [
-    { caseName: 'level0_text', dataFile: FilePath.DATA_01, expectTime: 5263 },
-    { caseName: '02_test_level1_PipeUtilization', dataFile: FilePath.DATA_02, expectTime: 9312 },
-    { caseName: 'level1_default_text', dataFile: FilePath.DATA_03, expectTime: 1312 },
-    { caseName: 'level2_default_text', dataFile: FilePath.DATA_04, expectTime: 1298 },
-    { caseName: 'test_ascend_pytorch_profiler_type_db', dataFile: FilePath.DATA_05, expectTime: 1295 },
-    { caseName: 'level_none_mstx', dataFile: FilePath.DATA_06, expectTime: 21393 },
-    { caseName: '08_7G', dataFile: FilePath.DATA_07, expectTime: 102435 }
+    { caseName: 'CommunicationPage', dataFile: FilePath.FULL_DB, expectTime: 10000 },
 ];
 
 // 定义测试套件工厂函数

@@ -24,8 +24,7 @@ const test = baseTest.extend<TestFixtures>({
 
 // 定义测试数据集
 const testDataCases = [
-    { caseName: 'level0_text', dataFile: FilePath.DATA_01, expectTime: 5263 },
-    { caseName: '02_test_level1_PipeUtilization', dataFile: FilePath.DATA_02, expectTime: 9312 },
+    { caseName: 'SummaryPage', dataFile: FilePath.FULL_DB, expectTime: 10000 },
 ];
 
 // 定义测试套件工厂函数
