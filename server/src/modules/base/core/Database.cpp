@@ -97,7 +97,7 @@ bool Database::OpenDb(const std::string &dbPath, bool clearAllTable)
         return false;
     }
 #ifdef _WIN32
-    std::string longDbPath = StringUtil::ConvertToLongPath(dbPath);
+    std::string longDbPath = FileUtil::ConvertToLongPath(dbPath);
     std::string utfDbPath = StringUtil::ToUtf8Str(longDbPath);
 #else
     std::string utfDbPath = StringUtil::ToUtf8Str(dbPath);
