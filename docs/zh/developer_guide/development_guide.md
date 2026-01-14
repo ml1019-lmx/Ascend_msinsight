@@ -162,7 +162,7 @@ pnpm install
 
 - 在Linux上进行预冒烟测试推荐使用docker
 
-- 要安装测试框架Playwright及其相关依赖，建议使用Playwright官方镜像，镜像版本v1.57.0-jammy
+- 要安装测试框架Playwright及其相关依赖，建议使用Playwright官方镜像，参考[Playwright官网](https://playwright.dev/docs/docker)，镜像tag为v1.57.0-jammy
 
 - 从镜像创建容器后，需要安装前端和后端需要的其它依赖，在容器中，执行build目录下的mindstudio_insight_gui_set_environment.sh脚本安装依赖
 
@@ -180,7 +180,7 @@ bash build/mindstudio_insight_gui_run.sh
 
 #### 3.5.2 在Windows上进行预冒烟测试
 
-- 在Windows上进行预冒烟测试，安装依赖参考[README.md](../../../e2e/README.md)
+- 在Windows上进行预冒烟测试，安装依赖参考[GUI指导文档](https://gitcode.com/Ascend/msinsight/blob/master/e2e/README.md)
 
 - 在e2e目录下，执行
 
