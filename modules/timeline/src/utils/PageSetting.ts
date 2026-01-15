@@ -28,6 +28,7 @@ export function savePageSetting(): void {
     const setting = {
         units,
         domainRange: session.domainRange,
+        mergedThreadGroupList: session.mergedThreadData.mergedThreadGroupList,
     };
     session.pageSetting[session.projectName] = setting;
 }
@@ -90,9 +91,13 @@ export function recoverPageSetting(): void {
         if (!setting) {
             return;
         }
-        const { domainRange, units } = setting;
+        const { domainRange, units, mergedThreadGroupList } = setting;
         // 时间范围
         session.domainRange = domainRange;
+        // 历史合并泳道有值时恢复
+        if (mergedThreadGroupList !== undefined && mergedThreadGroupList.length > 0) {
+            session.mergedThreadData.mergedThreadGroupList = mergedThreadGroupList;
+        }
         // 卡展开
         new UnitTreeTool().recoverSetting(session.units, units);
     }
