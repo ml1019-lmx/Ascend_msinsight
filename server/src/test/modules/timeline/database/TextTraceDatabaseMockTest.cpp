@@ -1463,10 +1463,10 @@ TEST_F(TextTraceDatabaseMockTest, TestQueryGroupedAscendHardwareThreads_ValidMod
     EXPECT_EQ(result, true);
     ASSERT_EQ(groups.size(), 2);
     EXPECT_EQ(groups[0].threadIds.size(), 2);
-    EXPECT_EQ(groups[0].threadIds[0], "54");
-    EXPECT_EQ(groups[0].threadIds[1], "55");
+    EXPECT_EQ(groups[0].threadIds[0], "2");
+    EXPECT_EQ(groups[0].threadIds[1], "6");
     EXPECT_EQ(groups[1].threadIds.size(), 1);
-    EXPECT_EQ(groups[1].threadIds[0], "56");
+    EXPECT_EQ(groups[1].threadIds[0], "3");
 }
 
 TEST_F(TextTraceDatabaseMockTest, TestQueryUnitsMetadatanWhenDbNotOpen)

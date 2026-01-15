@@ -60,6 +60,8 @@ struct Unit {
 };
 
 struct ThreadGroup {
+    std::string cardId;
+    std::string processId;
     std::vector<std::string> threadIds;
 
     void push(const std::string &threadId) {
@@ -68,11 +70,15 @@ struct ThreadGroup {
 
     json_t SerializationToJson(RAPIDJSON_DEFAULT_ALLOCATOR &allocator) const
     {
+        json_t group(kObjectType);
+        JsonUtil::AddMember(group, "cardId", cardId, allocator);
+        JsonUtil::AddMember(group, "processId", processId, allocator);
         json_t list(kArrayType) ;
         for (const auto &thread : threadIds) {
             list.PushBack(json_t().SetString(thread.c_str(), allocator), allocator);
         }
-        return list;
+        JsonUtil::AddMember(group, "threadIds", list, allocator);
+        return group;
     }
 };
 
