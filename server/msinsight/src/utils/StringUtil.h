@@ -220,7 +220,8 @@ static inline const std::wstring String2WString(const std::string& gbk)
     );
     return result;
 #else
-    return "";
+    std::wstring result;
+    return result;
 #endif
 }
 
