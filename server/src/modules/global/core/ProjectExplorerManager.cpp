@@ -275,7 +275,7 @@ void ProjectExplorerManager::InitSystemMemoryDbPath(const std::string &filePath)
 {
     std::string path = FileUtil::SplicePath(filePath, "system_memory.db");
 #ifdef _WIN32
-    systemMemoryDbPath = "system_memory.db";
+    systemMemoryDbPath = path;
 #else
     systemMemoryDbPath = path;
 #endif
