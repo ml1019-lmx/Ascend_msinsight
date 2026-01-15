@@ -170,7 +170,6 @@ public:
             searchPath += L"*";
         }
         if ((hFile = _wfindfirst(searchPath.c_str(), &fileInfo)) == -1) {
-            Dic::Common::SetCommonError(Dic::Common::ErrorCode::FILE_NOT_EXIST);
             return false;
         }
         do {
