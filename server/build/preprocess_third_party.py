@@ -75,7 +75,7 @@ def exec_command(command, path):
     process = subprocess.Popen(command, cwd=path, stdout=subprocess.PIPE)
     for line in iter(process.stdout.readline, b''):
         log(line.decode('utf-8').strip())
-    process.communicate(timeout=600)
+    process.communicate(timeout=6000)
     if process.returncode != 0:
         log('Failed to execute '.join(command))
     return process.returncode
