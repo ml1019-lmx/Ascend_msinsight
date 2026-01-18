@@ -46,7 +46,7 @@ bool SummaryStatisticsHandler::HandleRequest(std::unique_ptr<Protocol::Request> 
     if (database == nullptr) {
         database = Timeline::DataBaseManager::Instance().GetTraceDatabaseInCluster(request.params.clusterPath, request.params.rankId);
         if (database == nullptr) {
-            SetSummaryError(ErrorCode::PARAMS_ERROR);
+            SetSummaryError(ErrorCode::CONNECT_DATABASE_FAILED);
             SendResponse(std::move(responsePtr), false);
             return false;
         }

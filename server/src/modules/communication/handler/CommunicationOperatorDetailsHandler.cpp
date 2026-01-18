@@ -38,14 +38,14 @@ bool CommunicationOperatorDetailsHandler::HandleRequest(std::unique_ptr<Protocol
             std::make_unique<Protocol::OperatorDetailsResponse>();
     // check request parameters
     std::string errorMsg;
-    if (!request.params.CheckParams(errorMsg)) {
-        SetCommunicationError(ErrorCode::PARAMS_ERROR);
-        SendResponse(std::move(responsePtr), false);
-        return false;
-    }
     OperatorDetailsResponse &response = *responsePtr;
     SetBaseResponse(request, response);
     SetResponseResult(response, true);
+    if (!request.params.CheckParams(errorMsg)) {
+        SendResponse(std::move(responsePtr), false);
+        ServerLog::Warn(errorMsg);
+        return false;
+    }
     // add response to response queue in session
     WsSession &session = *WsSessionManager::Instance().GetSession();
     // query data
