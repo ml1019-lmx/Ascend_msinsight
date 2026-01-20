@@ -23,7 +23,7 @@ export const getZoom = (data: RenderData, canvas: OffscreenCanvas): RenderOption
         offset: data.minTimestamp,
     };
 };
-export const searchBolckDataByPoint = (
+export const searchBlockDataByPoint = (
     data: RenderData['blocks'],
     { clientX, clientY }: Omit<HoverItemPayload, 'type'>,
     transform: RenderOptions['transform'],
@@ -104,7 +104,7 @@ interface MemoryEvent {
     blockPtr: Block;
 }
 
-const AddPathPoint = (block: Block, time: number, size: number): void => {
+const addPathPoint = (block: Block, time: number, size: number): void => {
     if (block.path === undefined || block.path.length === 0) {
         block.path = [[time, size]];
         return;
@@ -122,7 +122,7 @@ const AddPathPoint = (block: Block, time: number, size: number): void => {
     }
     // 检查是否可以压缩水平线段（三个连续点size相同)
     const secondLastPoint = block.path[block.path.length - 2];
-    if (size === lastPoint[1] && size === secondLastPoint[0]) {
+    if (size === lastPoint[1] && size === secondLastPoint[1]) {
         // 合并：将最后一个点的timestamp更新为新的timestamp
         lastPoint[0] = time;
         return;
@@ -156,25 +156,17 @@ export const buildBlockViewPath = (blockView: setMemoryBlocksDataPayload['data']
         // 如果是分配事件
         if (eventAction === MemoryEventAction.Malloc) {
             currentBlocks.push(blockPtr);
-            AddPathPoint(blockPtr, time, currentTotalSize);
+            addPathPoint(blockPtr, time, currentTotalSize);
             currentTotalSize += blockPtr.size;
             blockView.maxSize = currentTotalSize > blockView.maxSize ? currentTotalSize : blockView.maxSize;
             return;
         }
         // 否则为释放事件, 需要在currentBlocks中找到被释放的块，根据内存分配时的特征，使用倒序查找更合适
-        // const freeBlockIdx = currentBlocks.findLastIndex((block: Block) => {
-        //     currentTotalSize -= block.size;
-        //     return block.id === blockPtr.id;
-        // });
-        // if (freeBlockIdx < 0) {
-        //     // 查找失败，报错返回
-        //     return;
-        // }
         let freeBlockIdx = -1;
         for (let i = currentBlocks.length - 1; i >= 0; i--) {
             const block = currentBlocks[i];
             currentTotalSize -= block.size;
-            AddPathPoint(block, time, currentTotalSize);
+            addPathPoint(block, time, currentTotalSize);
             if (block.id === blockPtr.id) {
                 freeBlockIdx = i;
                 break;
@@ -185,19 +177,19 @@ export const buildBlockViewPath = (blockView: setMemoryBlocksDataPayload['data']
             return;
         }
         const freeBlock: Block = currentBlocks[freeBlockIdx];
-        AddPathPoint(freeBlock, time, currentTotalSize);
+        addPathPoint(freeBlock, time, currentTotalSize);
         currentBlocks.splice(freeBlockIdx, 1);
         const tmpTime: number = index + 1 < sortedEvents.length ? (time + sortedEvents[index + 1].time) / 2 : blockView.maxTimestamp;
         for (let i = freeBlockIdx; i <= currentBlocks.length - 1; i++) {
             const block = currentBlocks[i];
-            AddPathPoint(block, tmpTime, currentTotalSize);
+            addPathPoint(block, tmpTime, currentTotalSize);
             currentTotalSize += block.size;
         }
     });
     // 处理剩余块
-    for (const block of currentBlocks.toReversed()) {
-        currentTotalSize -= block.size;
-        AddPathPoint(block, blockView.maxTimestamp, currentTotalSize);
+    for (let i = currentBlocks.length - 1; i >= 0; i--) {
+        currentTotalSize -= currentBlocks[i].size;
+        addPathPoint(currentBlocks[i], blockView.maxTimestamp, currentTotalSize);
     }
     return blockView;
 };

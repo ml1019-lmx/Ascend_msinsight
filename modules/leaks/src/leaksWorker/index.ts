@@ -17,8 +17,7 @@
  */
 
 import { WebGLRenderer } from './webgl/WebGLRenderer';
-// import testData from './test.json';
-import { buildBlockViewPath, getZoom, searchBolckDataByPoint } from './tools/dataProcess';
+import { buildBlockViewPath, getZoom, searchBlockDataByPoint } from './tools/dataProcess';
 import { debounce } from 'lodash';
 
 let canvas: OffscreenCanvas;
@@ -34,8 +33,8 @@ const initCanvasHandler = async (payload: InitCanvasPayload): Promise<void> => {
     await renderer.initialize();
 };
 
-const setMemoryBlockDataHandler = (payload: setMemoryBlocksDataPayload): void => {
-    memoryBlockData = buildBlockViewPath(payload.data); // 后续这里先调用数据处理方法
+const setMemoryBlockDataHandler = (payload: SetMemoryBlocksDataPayload): void => {
+    memoryBlockData = buildBlockViewPath(payload.data);
     const { maxTimestamp, minTimestamp, maxSize, minSize } = memoryBlockData;
     zoom = getZoom(memoryBlockData, canvas);
     self.postMessage({
@@ -69,7 +68,7 @@ const transformHandler = (payload: TransformPayload): void => {
 
 const debouncedSearchBlockData = debounce((payload: HoverItemPayload): void => {
     if (memoryBlockData?.blocks?.length > 0) {
-        const result = searchBolckDataByPoint(memoryBlockData.blocks, payload, transform, zoom);
+        const result = searchBlockDataByPoint(memoryBlockData.blocks, payload, transform, zoom);
         renderer?.setHighlightData(result === null ? [] : [result]);
 
         self.postMessage({
@@ -80,7 +79,7 @@ const debouncedSearchBlockData = debounce((payload: HoverItemPayload): void => {
 }, 10);
 
 const clickItemHandler = (payload: HoverItemPayload): void => {
-    const result = searchBolckDataByPoint(memoryBlockData.blocks, payload, transform, zoom);
+    const result = searchBlockDataByPoint(memoryBlockData.blocks, payload, transform, zoom);
     self.postMessage({
         type: 'clickItemResult',
         result,
