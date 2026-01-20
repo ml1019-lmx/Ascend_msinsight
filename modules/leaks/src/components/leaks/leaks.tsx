@@ -23,7 +23,9 @@ import MemoryStack from '../MemoryStack';
 
 const index = observer((props: { session: Session }) => {
     const { session } = props;
-    return (<Layout> <MemoryStack session={session} /> </Layout>);
+    return (<Layout>
+        <MemoryStack session={session} />
+    </Layout>);
 });
 
 export default index;
