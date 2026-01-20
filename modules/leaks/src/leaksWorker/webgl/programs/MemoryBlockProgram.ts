@@ -70,7 +70,6 @@ export class MemoryBlockProgram extends Program {
         const gl = this.gl;
         gl.bindBuffer(gl.ARRAY_BUFFER, this.instanceBuffer);
         gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.glInstanceData, 0, this.glInstanceDataSize);
-
         const instanceCount = this.glInstanceDataSize / 9;
         const uniformData = this.uniformData;
         gl.useProgram(this.program);
@@ -79,7 +78,6 @@ export class MemoryBlockProgram extends Program {
         gl.uniform2f(this.uniformLoc.uResolution, uniformData[4], uniformData[5]);
         gl.uniform2f(this.uniformLoc.uZoom, uniformData[6], uniformData[7]);
         gl.uniform1f(this.uniformLoc.uOffset, uniformData[8]);
-
         gl.bindVertexArray(this.vao);
         gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, instanceCount);
         gl.bindVertexArray(null);

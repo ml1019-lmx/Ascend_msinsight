@@ -61,10 +61,8 @@ export class WebGLRenderer {
     }
 
     updateCanvasSize(viewport: RenderOptions['viewport']): this {
-        const w = Math.max(1, Math.floor(viewport.width * this.devicePixelRatio));
-        const h = Math.max(1, Math.floor(viewport.height * this.devicePixelRatio));
-        this.canvas.width = w;
-        this.canvas.height = h;
+        this.canvas.width = Math.max(1, Math.floor(viewport.width * this.devicePixelRatio));
+        this.canvas.height = Math.max(1, Math.floor(viewport.height * this.devicePixelRatio));
         this.requestRender();
         return this;
     }
@@ -81,15 +79,8 @@ export class WebGLRenderer {
     }
 
     renderFrame(): void {
-        const viewport = {
-            width: this.canvas.width / this.devicePixelRatio,
-            height: this.canvas.height / this.devicePixelRatio,
-        };
-        this.painter.render({
-            transform: this.transform,
-            viewport,
-            zoom: this.zoom,
-        });
+        const viewport = { width: this.canvas.width / this.devicePixelRatio, height: this.canvas.height / this.devicePixelRatio };
+        this.painter.render({ transform: this.transform, viewport, zoom: this.zoom });
     }
 
     destroy(): void {

@@ -41,7 +41,6 @@ void main() {
 
     vec2 pos;
     int idx = gl_VertexID % 6;
-
     switch(idx) {
         case 0: {
             pos = vec2(lx, ly);

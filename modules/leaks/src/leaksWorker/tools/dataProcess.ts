@@ -45,7 +45,6 @@ export const searchBlockDataByPoint = (
             for (let j = 0; j < block.path.length - 1; j++) {
                 const startPt = block.path[j];
                 const endPt = block.path[j + 1];
-
                 // 坐标调零
                 const lx = (startPt[0] - zoom.offset);
                 const ly = startPt[1];
@@ -55,13 +54,10 @@ export const searchBlockDataByPoint = (
                 if (x < lx) {
                     return null; // 之后的所有数据都不会被选中
                 }
-
                 if (y > ly + h) {
                     break; // 当前block中的数据都不会被选中
                 }
-
                 if (isPointInExtrudedSegment(x, y, lx, ly, rx, ry, h)) {
-                    // self.postMessage({ type: 'print', res: { lx, ly, rx, ry, h, x, y }, block })
                     return block;
                 }
             }
@@ -78,19 +74,16 @@ const isPointInExtrudedSegment = (px: number, py: number, sx1: number, sy1: numb
     const p3 = [sx2, sy2];
     const points = [p0, p1, p2, p3];
     let inside = false;
-
     for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
         const xi = points[i][0];
         const yi = points[i][1];
         const xj = points[j][0];
         const yj = points[j][1];
-
         const intersect = ((yi > py) !== (yj > py)) && (px < (xj - xi) * (py - yi) / (yj - yi) + xi);
         if (intersect) {
             inside = !inside;
         }
     }
-
     return inside;
 };
 
@@ -109,7 +102,6 @@ const addPathPoint = (block: Block, time: number, size: number): void => {
         block.path = [[time, size]];
         return;
     }
-
     const lastPoint = block.path[block.path.length - 1];
     // 如果新加入点点时间戳在最后一个点之前，视为无效点
     if (time < lastPoint[0]) {
@@ -127,12 +119,11 @@ const addPathPoint = (block: Block, time: number, size: number): void => {
         lastPoint[0] = time;
         return;
     }
-
     // 无法合并则正常添加新点
     block.path.push([time, size]);
 };
 
-export const buildBlockViewPath = (blockView: setMemoryBlocksDataPayload['data']): RenderData => {
+export const buildBlockViewPath = (blockView: SetMemoryBlocksDataPayload['data']): RenderData => {
     if (blockView.blocks === undefined || blockView.blocks.length === 0) {
         return blockView;
     }

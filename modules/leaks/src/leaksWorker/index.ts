@@ -70,33 +70,23 @@ const debouncedSearchBlockData = debounce((payload: HoverItemPayload): void => {
     if (memoryBlockData?.blocks?.length > 0) {
         const result = searchBlockDataByPoint(memoryBlockData.blocks, payload, transform, zoom);
         renderer?.setHighlightData(result === null ? [] : [result]);
-
-        self.postMessage({
-            type: 'hoverItemResult',
-            result,
-        });
+        self.postMessage({ type: 'hoverItemResult', result });
     }
 }, 10);
 
 const clickItemHandler = (payload: HoverItemPayload): void => {
     const result = searchBlockDataByPoint(memoryBlockData.blocks, payload, transform, zoom);
-    self.postMessage({
-        type: 'clickItemResult',
-        result,
-    });
+    self.postMessage({ type: 'clickItemResult', result });
 };
 
 const hoverItemHandler = (payload: HoverItemPayload): void => {
-    // 调用防抖后的函数
     debouncedSearchBlockData(payload);
 };
 
 const destroyHandler = (): void => {
     memoryBlockData = { maxTimestamp: 0, minTimestamp: 0, maxSize: 0, minSize: 0, blocks: [] };
-    // viewport = { width: 0, height: 0 };
     transform = { x: 0, y: 0, scale: 1 };
     zoom = { x: 1, y: 1, offset: 0 };
-
     self.postMessage({
         type: 'dataInfo',
         sizeInfo: {
@@ -123,7 +113,6 @@ const Handlers: PayloadHandlers = {
 self.onmessage = async (ev: MessageEvent<Payload>): Promise<void> => {
     const payload = ev.data;
     const handler: (payload: any) => void | Promise<void> = Handlers[payload.type];
-
     if (typeof handler === 'function') {
         await handler(payload);
     }
