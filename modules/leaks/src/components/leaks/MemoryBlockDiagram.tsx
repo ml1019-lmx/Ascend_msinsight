@@ -27,9 +27,7 @@ import {
 import useWorkerMessage from '@/leaksWorker/useWorkerMessage';
 import { Session } from '@/entity/session';
 import { runInAction } from 'mobx';
-import { Axis, MarkLineBlock } from './tools';
-import { observer } from 'mobx-react';
-import styled from '@emotion/styled/macro';
+import { Axis, HoverItem, MarkLineBlock } from './tools';
 
 export const MemoryBlockDiagram = ({ session }: { session: Session }): JSX.Element => {
     const containerRef = useRef<HTMLDivElement>(null);
@@ -233,32 +231,5 @@ export const MemoryBlockDiagram = ({ session }: { session: Session }): JSX.Eleme
             <MarkLineBlock session={session} />
             <HoverItem session={session} />
         </div>
-
     </div>;
 };
-
-const HoverItemContainer = styled.div`
-    position: absolute;
-    padding: 10px;
-    pointer-events: none;
-    border-radius: 5px;
-    background: ${(props): string => props.theme.bgColorDark};
-`;
-
-const HoverItem = observer(({ session }: { session: Session }): JSX.Element => {
-    const { leaksWorkerInfo: { hoverItem, renderOptions: { viewport } }, markLineInfo } = session;
-    const left = markLineInfo.block.x + 200 > viewport.width ? markLineInfo.block.x - 200 : markLineInfo.block.x + 20;
-    const top = markLineInfo.block.y + 100 > viewport.height ? markLineInfo.block.y - 100 : markLineInfo.block.y;
-
-    return <>
-        {
-            markLineInfo.block.x < 0 || markLineInfo.block.y < 0 || hoverItem === null
-                ? <></>
-                : <HoverItemContainer style={{ left, top }}>
-                    <div>Addr: {hoverItem.addr}</div>
-                    <div>Size: {(hoverItem.size / 1024 / 1024).toFixed(3)}MB</div>
-                    <div>Life: {((hoverItem._endTimestamp - hoverItem._startTimestamp) / 1000 / 1000).toFixed(3)}</div>
-                </HoverItemContainer>
-        }
-    </>;
-});

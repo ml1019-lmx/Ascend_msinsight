@@ -22,11 +22,17 @@ import { Session } from '../../entity/session';
 import React, { useEffect, useState } from 'react';
 import { type Theme, useTheme } from '@emotion/react';
 import { runInAction } from 'mobx';
+import styled from '@emotion/styled/macro';
 
 interface AxisTick {
     position: number;
     value: string;
 }
+
+const BASE_TIME = 1000 * 1000;
+const formatTime = (time: number): string => {
+    return (time / BASE_TIME).toFixed(3);
+};
 
 // 单位定义（按 1024 进制）
 const units = ['B', 'KB', 'MB', 'GB', 'TB'];
@@ -98,13 +104,13 @@ export const Axis = observer(({ session }: { session: Session }): JSX.Element =>
 
             ticks.push({
                 position,
-                value: (timeValue / 1000 / 1000).toFixed(3),
+                value: formatTime(timeValue),
             });
         }
 
         ticks.push({
             position: width,
-            value: (visibleMAxSize / 1000 / 1000).toFixed(3),
+            value: formatTime(visibleMAxSize),
         });
         return ticks;
     };
@@ -216,7 +222,7 @@ export const MarkLineBlock = observer(({ session }: { session: Session }): JSX.E
         const ratio = (currentTimestamp - visibleMinSize) / visibleRange;
         const offset = width * ratio;
         const position = offset > width || offset < 0 || (stack.x < 0 && block.x < 0) ? -1 : offset;
-        setCurrentTime({ position, value: (currentTimestamp / 1000 / 1000).toFixed(3) });
+        setCurrentTime({ position, value: formatTime(currentTimestamp) });
     }, [currentTimestamp]);
 
     return <MarkLineCommon left={currentTime.position} label={currentTime.value} />;
@@ -247,8 +253,37 @@ export const MarkLineStack = observer(({ session, width }: { session: Session; w
         const ratio = (currentTimestamp - minTime) / visibleRange;
         const offset = width * ratio;
         const position = offset > width || offset < 0 || (stack.x < 0 && block.x < 0) ? -1 : offset;
-        setCurrentTime({ position, value: (currentTimestamp / 1000 / 1000).toFixed(3) });
+        setCurrentTime({ position, value: formatTime(currentTimestamp) });
     }, [currentTimestamp]);
 
     return <MarkLineCommon left={currentTime.position} label={currentTime.value} />;
+});
+
+const HoverItemContainer = styled.div`
+    position: absolute;
+    padding: 10px;
+    pointer-events: none;
+    border-radius: 5px;
+    background: ${(props): string => props.theme.bgColorDark};
+`;
+
+const RIGHT_MARGIN = 200;
+const BOTTOM_MARGIN = 100;
+
+export const HoverItem = observer(({ session }: { session: Session }): JSX.Element => {
+    const { leaksWorkerInfo: { hoverItem, renderOptions: { viewport } }, markLineInfo } = session;
+    const left = markLineInfo.block.x + RIGHT_MARGIN > viewport.width ? markLineInfo.block.x - RIGHT_MARGIN : markLineInfo.block.x + 20;
+    const top = markLineInfo.block.y + BOTTOM_MARGIN > viewport.height ? markLineInfo.block.y - BOTTOM_MARGIN : markLineInfo.block.y;
+
+    return <>
+        {
+            markLineInfo.block.x < 0 || markLineInfo.block.y < 0 || hoverItem === null
+                ? <></>
+                : <HoverItemContainer style={{ left, top }}>
+                    <div>Addr: {hoverItem.addr}</div>
+                    <div>Size: {formatBytes(hoverItem.size)}</div>
+                    <div>Life: {formatTime(hoverItem._endTimestamp - hoverItem._startTimestamp)}</div>
+                </HoverItemContainer>
+        }
+    </>;
 });
