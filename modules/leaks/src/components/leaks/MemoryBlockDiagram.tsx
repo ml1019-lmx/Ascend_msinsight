@@ -169,6 +169,11 @@ export const MemoryBlockDiagram = ({ session }: { session: Session }): JSX.Eleme
             isClick.current = false;
             const rect = ref.current.getBoundingClientRect();
             workerClickItem({ clientX: ev.clientX - rect.left, clientY: rect.height - (ev.clientY - rect.top) });
+            if (session.markLineInfo.block.x > -1) {
+                runInAction(() => {
+                    session.memoryStamp = Math.round(session.markLineInfo.currentTimestamp);
+                });
+            }
         }
     };
 
