@@ -176,13 +176,18 @@ namespace Dic::Module::Operator {
     {
         std::string rankId = Summary::VirtualSummaryDataBase::GetFileIdFromCombinationId(request.params.rankId);
         auto database = Timeline::DataBaseManager::Instance().GetSummaryDatabaseByRankId(rankId);
+        if (!database)
+        {
+            ServerLog::Warn("[Operator]Not exist operator database. Fail get statistic info.");
+            return true;
+        }
         std::string deviceId = Timeline::DataBaseManager::Instance().GetDeviceIdFromRankId(rankId);
         if (deviceId.empty()) {
             SetOperatorError(ErrorCode::GET_DEVICE_ID_FAILED);
             return false;
         }
         request.params.deviceId = deviceId;
-        if (!database || !database->QueryOperatorStatisticInfo(request.params, response)) {
+        if (!database->QueryOperatorStatisticInfo(request.params, response)) {
             ServerLog::Error("[Operator]Failed to query Statistic Info by rankId.");
             SetOperatorError(ErrorCode::QUERY_STATISTIC_FAILED);
             return false;
