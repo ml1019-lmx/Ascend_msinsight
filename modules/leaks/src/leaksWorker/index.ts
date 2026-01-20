@@ -33,7 +33,7 @@ const initCanvasHandler = async (payload: InitCanvasPayload): Promise<void> => {
     await renderer.initialize();
 };
 
-const setMemoryBlockDataHandler = (payload: setMemoryBlocksDataPayload): void => {
+const setMemoryBlockDataHandler = (payload: SetMemoryBlocksDataPayload): void => {
     memoryBlockData = buildBlockViewPath(payload.data);
     const { maxTimestamp, minTimestamp, maxSize, minSize } = memoryBlockData;
     zoom = getZoom(memoryBlockData, canvas);
