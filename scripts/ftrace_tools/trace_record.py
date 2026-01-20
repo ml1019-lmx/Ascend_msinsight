@@ -27,10 +27,53 @@ import json
 logging.basicConfig(level=logging.DEBUG, format='[%(asctime)s] [%(levelname)s]:%(message)s')
 
 
+def parse_cpu_arg(cpu_str):
+    """解析CPU参数字符串，支持单个数字和范围混合"""
+    cpus = set()
+    try:
+        parts = cpu_str.split(',')
+        for part in parts:
+            part = part.strip()
+            if '-' in part:
+                # 处理范围格式，例如 "5-10"
+                start, end = map(int, part.split('-'))
+                if start > end:
+                    logging.critical(f"Invalid CPU range: {part} (start > end)")
+                    return None
+                cpus.update(range(start, end + 1))
+            else:
+                # 处理单个数字，例如 "1"
+                cpus.add(int(part))
+    except ValueError as e:
+        logging.critical(f"Invalid CPU format: {cpu_str}. Error: {e}")
+        return None
+    
+    return sorted(list(cpus))
+    
+
 def ftrace_record_start(cpu_mask=None):
     if os.getuid() != 0:
         logging.critical('Please run this script as root')
         return False
+    
+    # 如果是字符串，解析它
+    if isinstance(cpu_mask, str):
+        logging.info(f"API received string input: '{cpu_mask}', parsing...")
+        parsed_mask = parse_cpu_arg(cpu_mask)
+        if parsed_mask is None:
+            logging.error("Failed to parse CPU string.")
+            return False
+        cpu_mask = parsed_mask
+        
+    # 如果是列表，直接用
+    elif isinstance(cpu_mask, list):
+        pass
+        
+    # 如果非空其他类型
+    elif cpu_mask is not None:
+        logging.error(f"Invalid input type: {type(cpu_mask)}")
+        return False
+
     TraceRecord.trace_clear()
     TraceRecord.trace_start(cpu_mask)
     return True
@@ -338,7 +381,7 @@ if __name__ == "__main__":
     parser.add_argument('--output', type=str, default='ftrace.txt')
     parser.add_argument('--record_time', type=int, default=60,
                         help='record time, if pass <=0 will start long term record that user should attention the disk space')
-    parser.add_argument('--daemon', action='store_true', default=False, help='daemon mode')
+    ## parser.add_argument('--daemon', action='store_true', default=False, help='daemon mode')
     parser.add_argument('--rotation', type=int, default=30, help='rotation time, unit sec')
     parser.add_argument('--backup_count', type=int, default=6)
     parser.add_argument('--NSpid', action='store_true', help='will try to record the pid flex map')
@@ -350,9 +393,10 @@ if __name__ == "__main__":
         exit(1)
 
     args = parser.parse_args()
-    if args.cpu:
-        args.cpu = [int(i) for i in args.cpu.split(',')]
-    if args.daemon:
-        daemon_mode(args)
-    else:
-        normal_mode(args)
+    #  daemon_mode暂未实现，先注释掉
+    # if args.daemon:
+    #     daemon_mode(args)
+    # else:
+    #     normal_mode(args)
+    normal_mode(args)
+
